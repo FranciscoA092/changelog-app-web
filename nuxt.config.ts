@@ -9,7 +9,13 @@ export default defineNuxtConfig({
     plugins: [tailwindcss()],
   },
 
-  modules: ["shadcn-nuxt"],
+  runtimeConfig: {
+    public: {
+      apiBaseUrl: process.env.NUXT_PUBLIC_API_BASE_URL,
+    },
+  },
+
+  modules: ["shadcn-nuxt", "@pinia/nuxt"],
 
   shadcn: {
     prefix: "",

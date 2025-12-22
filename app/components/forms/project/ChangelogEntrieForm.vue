@@ -13,6 +13,7 @@ import { BrushCleaning, Save, Trash2 } from 'lucide-vue-next'
 import { computed, reactive, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { FetchError } from 'ofetch'
+import { useConfirmDialog } from '~/composables/useConfirmDialog'
 
 type ModeEditor = 'create' | 'edit'
 
@@ -28,7 +29,7 @@ const emit = defineEmits<{
 
 const changelogApi = apiChangelog()
 
-// const { confirm } = useConfirmDialog()
+const { confirm } = useConfirmDialog()
 
 const state = reactive({
   id: props.data?.id ?? (null as string | null),
@@ -76,24 +77,24 @@ async function handleSubmit() {
   }
 }
 
-// async function handleDelete() {
-//   try {
-//     await confirm({
-//       title: 'Confirmar',
-//       description: 'Deseja mesmo excluir este changelog? está ação não poderá ser desfeita.',
-//       confirmText: 'Sim, excluir',
-//       action: async () => {
-//         await destroyChangelog(props.project.id as string, state.id as string).then(() => {
-//           emit('deleted', state.id as string)
-//           toast.success('Changelog excluido com sucesso')
-//           resetForm()
-//         })
-//       },
-//     })
-//   } catch (error) {
-//     console.log('__ERROR', error)
-//   }
-// }
+async function handleDelete() {
+  try {
+    await confirm({
+      title: 'Confirmar',
+      description: 'Deseja mesmo excluir este changelog? está ação não poderá ser desfeita.',
+      confirmText: 'Sim, excluir',
+      action: async () => {
+        await changelogApi.destroyChangelog(props.project.id as string, state.id as string).then(() => {
+          emit('deleted', state.id as string)
+          toast.success('Changelog excluido com sucesso')
+          resetForm()
+        })
+      },
+    })
+  } catch (error) {
+    console.log('__ERROR', error)
+  }
+}
 
 watch(
   () => props.data,
@@ -124,7 +125,7 @@ watch(
           <Button size="icon" variant="ghost" :disabled="!form.description.length" @click="cleanDescription">
             <BrushCleaning />
           </Button>
-          <Button size="icon" variant="ghost" v-if="mode === 'edit'">
+          <Button size="icon" variant="ghost" v-if="mode === 'edit'" @click="handleDelete">
             <Trash2 />
           </Button>
           <Button size="icon" variant="ghost" :disabled="state.loading" @click="handleSubmit">

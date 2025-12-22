@@ -12,6 +12,7 @@ import { computed, onMounted, reactive } from 'vue'
 import GithubImage from '@/assets/images/github.svg'
 import apiProject from '~/api/apiProject'
 import apiChangelog from '~/api/apiChangelog'
+import RegisterFollowerForm from '~/components/forms/project/RegisterFollowerForm.vue'
 
 const route = useRoute()
 

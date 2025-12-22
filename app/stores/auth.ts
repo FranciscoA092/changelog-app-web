@@ -28,6 +28,11 @@ export const useAuthStore = defineStore("auth", () => {
     );
   }
 
+  function setAuthToken(value: string) {
+    token.value = value;
+    cookie.value = value;
+  }
+
   function setAuthSession(data: { token: string; user: User }) {
     token.value = data.token;
     user.value = { ...data.user };
@@ -40,5 +45,13 @@ export const useAuthStore = defineStore("auth", () => {
     cookie.value = null;
   }
 
-  return { user, token, isAuthenticated, getUser, setAuthSession, logout };
+  return {
+    user,
+    token,
+    isAuthenticated,
+    getUser,
+    setAuthToken,
+    setAuthSession,
+    logout,
+  };
 });

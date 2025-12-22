@@ -65,9 +65,9 @@ async function handleSubmit() {
     <form :class="cn('flex flex-col gap-6', props.class)" @submit.prevent="handleSubmit">
         <FieldGroup>
             <div class="flex flex-col items-center gap-1 text-center">
-                <h1 class="text-2xl font-bold">Create your account</h1>
+                <h1 class="text-2xl font-bold">Crie sua conta</h1>
                 <p class="text-muted-foreground text-sm text-balance">
-                    Fill in the form below to create your account
+                    Preencha o formulário abaixo para criar sua conta
                 </p>
             </div>
             <Field :data-invalid="!!state.errors.name">
@@ -76,23 +76,24 @@ async function handleSubmit() {
                 <FieldError>{{ state.errors.name }}</FieldError>
             </Field>
             <Field :data-invalid="!!state.errors.email">
-                <FieldLabel for="email"> Email </FieldLabel>
+                <FieldLabel for="email"> E-mail </FieldLabel>
                 <Input v-model="form.email" id="email" type="email" placeholder="m@example.com" required />
                 <FieldDescription>
-                    We'll use this to contact you. We will not share your email with anyone else.
+                    Usaremos este endereço de e-mail para entrar em contato com você. Não compartilharemos seu e-mail
+                    com mais ninguém.
                 </FieldDescription>
                 <FieldError>{{ state.errors.email }}</FieldError>
             </Field>
             <Field :data-invalid="!!state.errors.password">
                 <FieldLabel for="password"> Senha </FieldLabel>
                 <Input v-model="form.password" id="password" type="password" required />
-                <FieldDescription> Must be at least 8 characters long. </FieldDescription>
+                <FieldDescription> Deve ter no mínimo 8 caracteres. </FieldDescription>
                 <FieldError>{{ state.errors.password }}</FieldError>
             </Field>
             <Field>
                 <FieldLabel for="confirm-password"> Confirme sua senha </FieldLabel>
                 <Input v-model="form.password_confirmation" id="confirm-password" type="password" required />
-                <FieldDescription>Please confirm your password.</FieldDescription>
+                <FieldDescription>Por favor, confirme sua senha.</FieldDescription>
             </Field>
             <Field>
                 <Button type="submit" :disabled="state.loading">
@@ -104,7 +105,7 @@ async function handleSubmit() {
             <Field>
                 <OptionsProvider />
                 <FieldDescription class="px-6 text-center">
-                    Already have an account? <RouterLink :to="{ name: 'auth-Login' }">Sign in</RouterLink>
+                    Já tem uma conta? <RouterLink :to="{ name: 'auth-Login' }">Entrar</RouterLink>
                 </FieldDescription>
             </Field>
         </FieldGroup>

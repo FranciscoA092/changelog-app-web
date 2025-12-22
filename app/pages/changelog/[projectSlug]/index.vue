@@ -38,26 +38,21 @@ useHead({
 
 const state = reactive({
     changelogs: [] as Array<Changelog>,
+    loading_list: false
 })
 
-// onMounted(async () => {
-//     await loadProject()
-//     await loadChangelogs()
-// })
+onMounted(async () => {
+    await loadChangelogs()
+})
 
 const projectId = computed(() => project.value?.id as string)
 
-// async function loadProject() {
-//     state.loading.data = true
-//     await projectApi.getPublicProjectBySlug(slug)
-//         .then((data) => (state.project = data))
-//         .finally(() => (state.loading.data = false))
-// }
-
 async function loadChangelogs() {
+    state.loading_list = true
     await changelogApi.getPublicChangelogs(projectId.value)
         .then((data) => (state.changelogs = { ...data }))
         .catch((error) => console.log('__error', error))
+        .finally(() => state.loading_list = false)
 }
 </script>
 <template>
@@ -93,7 +88,7 @@ async function loadChangelogs() {
         </template>
         <template #releases>
             <div class="w-full h-full flex flex-col overflow-y-auto">
-                <div class="w-full h-full flex" v-if="loading">
+                <div class="w-full h-full flex" v-if="state.loading_list">
                     <div class="border-r hidden md:block">
                         <div class="text-xs sticky top-10 mt-8 pr-8">
                             <Skeleton class="w-32 h-3" />

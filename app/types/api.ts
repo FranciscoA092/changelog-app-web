@@ -1,3 +1,5 @@
+import type { Project } from "./project";
+import type { ProviderRepository } from "./provider";
 import type { User } from "./user";
 
 export interface LaravelValidationErrors {
@@ -17,15 +19,15 @@ export type ResponseAuthLogin = {
   message: string;
 };
 
-// export type ResponseGetProjects = Array<Project>
+export type ResponseGetProjects = Array<Project>;
 
-// export type ResponseGetRepositoriesProvider = {
-//   data: Array<ProviderRepository>
-//   message: string
-// }
+export type ResponseGetRepositoriesProvider = {
+  data: Array<ProviderRepository>;
+  message: string;
+};
 
-// export type PayloadStoreChangelogEntrie = {
-//   title: string
-//   description: string
-//   release_at: string
-// }
+export type PayloadStoreChangelogEntrie = {
+  title: string;
+  description: string;
+  release_at: string;
+};

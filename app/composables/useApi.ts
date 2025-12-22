@@ -4,13 +4,14 @@ export function useApi() {
 
   return $fetch.create({
     baseURL: config.public.apiBaseUrl,
-    credentials: "include",
+    headers: {
+      Accept: "application/json",
+    },
     onRequest({ options }) {
+      options.headers.append("Accept", "application");
+
       if (token.value) {
-        options.headers = {
-          ...options.headers,
-          Authorization: `Bearer ${token.value}`,
-        };
+        options.headers.append("Authorization", `Bearer ${token.value}`);
       }
     },
   });

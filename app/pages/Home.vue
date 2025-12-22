@@ -19,7 +19,11 @@ import ProjectForm from '~/components/forms/project/ProjectForm.vue'
 
 definePageMeta({
     layout: "user",
-    middleware: "auth"
+    middleware: "auth",
+})
+
+useHead({
+    title: "Home"
 })
 
 const projectApi = apiProject()

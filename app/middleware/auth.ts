@@ -23,4 +23,6 @@ export default defineNuxtRouteMiddleware(async () => {
       return navigateTo({ name: "auth-Login" });
     }
   }
+
+  return navigateTo({ name: "auth-Login" });
 });

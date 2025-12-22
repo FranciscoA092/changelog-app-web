@@ -14,7 +14,7 @@ const userImageProfile = computed(
 
 function handleLogout() {
     authStore.logout()
-    return navigateTo({ name: "auth-login" })
+    return navigateTo({ name: "auth-Login" })
 }
 </script>
 <template>

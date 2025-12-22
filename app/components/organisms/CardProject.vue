@@ -39,7 +39,17 @@ function handleDelete() {
 }
 
 function handleOpenProjectPublic() {
-    window.open(`${window.origin}/changelog/${props.data.slug}`, '_blank')
+    // window.open(`${window.origin}/changelog/${props.data.slug}`, '_blank')
+    return navigateTo({
+        name: "changelog-projectSlug",
+        params: {
+            projectSlug: props.data.slug
+        }
+    }, {
+        open: {
+            target: "_blank"
+        }
+    })
 }
 </script>
 <template>

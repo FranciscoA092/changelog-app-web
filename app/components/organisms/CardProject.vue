@@ -22,7 +22,12 @@ const emit = defineEmits<{
 }>()
 
 function goToProject() {
-    //router.push({ name: 'user.project', params: { id: props.data.id } })
+    return navigateTo({
+        name: "project-projectId",
+        params: {
+            projectId: props.data.id
+        }
+    })
 }
 
 function handleEdit() {

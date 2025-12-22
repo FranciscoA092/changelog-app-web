@@ -14,30 +14,30 @@ const userImageProfile = computed(
 
 function handleLogout() {
     authStore.logout()
-    //return router.replace({ name: 'auth.login' })
+    return navigateTo({ name: "auth-login" })
 }
 </script>
 <template>
     <div class="w-full h-screen flex flex-col">
-        <div class="w-full flex items-center gap-8 p-8" v-if="!$slots.header">
-            <div class="flex-1 flex gap-8 items-center">
-                <Avatar>
-                    <AvatarImage :src="userImageProfile" />
-                    <AvatarFallback>{{ authStore.user?.name[0] }}</AvatarFallback>
-                </Avatar>
+        <slot name="header">
+            <div class="w-full flex items-center gap-8 p-8">
 
-                <div class="flex flex-col">
-                    <b>{{ authStore.user?.name }}</b>
-                    <small class="text-slate-500">{{ authStore.user?.email }}</small>
+                <div class="flex-1 flex gap-8 items-center">
+                    <Avatar>
+                        <AvatarImage :src="userImageProfile" />
+                        <AvatarFallback>{{ authStore.user?.name[0] }}</AvatarFallback>
+                    </Avatar>
+
+                    <div class="flex flex-col">
+                        <b>{{ authStore.user?.name }}</b>
+                        <small class="text-slate-500">{{ authStore.user?.email }}</small>
+                    </div>
                 </div>
+                <Button variant="ghost" @click="handleLogout"> Sair
+                    <LogOut />
+                </Button>
             </div>
-            <Button variant="ghost" @click="handleLogout"> Sair
-                <LogOut />
-            </Button>
-        </div>
-        <div v-else>
-            <slot name="header" />
-        </div>
+        </slot>
         <div class="flex-1">
             <slot />
         </div>

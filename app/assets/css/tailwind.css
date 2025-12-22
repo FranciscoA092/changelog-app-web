@@ -118,3 +118,90 @@
     @apply bg-background text-foreground;
   }
 }
+
+.markdown {
+  @apply text-[15px] leading-relaxed text-gray-800;
+}
+
+/* Headings */
+.markdown h1 {
+  @apply text-3xl font-bold mt-8 mb-4 tracking-tight;
+}
+
+.markdown h2 {
+  @apply text-2xl font-semibold mt-7 mb-3 tracking-tight;
+}
+
+.markdown h3 {
+  @apply text-xl font-semibold mt-6 mb-2;
+}
+
+/* Text */
+.markdown p {
+  @apply mb-4;
+}
+
+.markdown strong {
+  @apply font-semibold;
+}
+
+.markdown em {
+  @apply italic;
+}
+
+/* Lists */
+.markdown ul {
+  @apply list-disc pl-6 mb-4;
+}
+
+.markdown ol {
+  @apply list-decimal pl-6 mb-4;
+}
+
+.markdown li {
+  @apply mb-1;
+}
+
+/* Links */
+.markdown a {
+  @apply text-blue-600 underline underline-offset-2 hover:text-blue-700;
+}
+
+/* Blockquote */
+.markdown blockquote {
+  @apply border-l-4 border-gray-300 pl-4 italic text-gray-600 mb-4;
+}
+
+/* Tables */
+.markdown table {
+  @apply w-full border-collapse mb-4;
+}
+
+.markdown th {
+  @apply border border-gray-300 bg-gray-100 px-3 py-2 text-left;
+}
+
+.markdown td {
+  @apply border border-gray-300 px-3 py-2;
+}
+
+/* Horizontal rule */
+.markdown hr {
+  @apply my-6 border-gray-300;
+}
+
+/* Inline code */
+.markdown code {
+  @apply bg-gray-100 text-pink-600 px-1.5 py-0.5 rounded text-sm;
+}
+
+/* Code block */
+.markdown pre {
+  @apply bg-[#0f172a] text-gray-100 text-wrap p-4 rounded-xl mb-6 overflow-x-auto;
+}
+
+.markdown pre code {
+  @apply bg-transparent text-gray-100 p-0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875rem;
+}

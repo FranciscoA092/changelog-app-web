@@ -64,11 +64,18 @@ export default function apiProject() {
     });
   }
 
+  function destroyProject(id: string) {
+    return api(endpoint(endpoints.projects.delete, { id }), {
+      method: "DELETE",
+    });
+  }
+
   return {
     getProjects,
     getProject,
     getPublicProjectBySlug,
     storeProject,
     updateProject,
+    destroyProject,
   };
 }

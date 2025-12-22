@@ -34,12 +34,11 @@ function handleEdit() {
     emit('edit', props.data)
 }
 
-function handleDelete() {
+async function handleDelete() {
     emit('delete', props.data)
 }
 
 function handleOpenProjectPublic() {
-    // window.open(`${window.origin}/changelog/${props.data.slug}`, '_blank')
     return navigateTo({
         name: "changelog-projectSlug",
         params: {

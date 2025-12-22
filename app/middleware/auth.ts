@@ -17,8 +17,8 @@ export default defineNuxtRouteMiddleware(async () => {
         token: token.value,
         user,
       });
+      return;
     } catch (error) {
-      console.log("__error.auth", error);
       authStore.logout();
       return navigateTo({ name: "auth-Login" });
     }

@@ -14,8 +14,11 @@ import { useProjectStore } from '@/stores/project'
 import type { Project } from '@/types/project'
 import { FolderCode, Plus } from 'lucide-vue-next'
 import { onMounted, reactive } from 'vue'
+import { toast } from 'vue-sonner'
 import apiProject from '~/api/apiProject'
 import ProjectForm from '~/components/forms/project/ProjectForm.vue'
+import { FetchError } from 'ofetch'
+import type { ResponseDefault } from '~/types/api'
 
 definePageMeta({
     layout: "user",
@@ -29,8 +32,11 @@ useHead({
 const projectApi = apiProject()
 const projectStore = useProjectStore()
 
+const { confirm } = useConfirmDialog()
+
 const state = reactive({
-    loading: false,
+    loading: true,
+    loading_project: undefined as string | undefined,
     openModalProject: false,
     project: undefined as Project | undefined,
 })
@@ -48,8 +54,31 @@ function eventProjectEdit(project: Project) {
     state.openModalProject = true
 }
 
+async function eventProjectDelete(project: Project) {
+    state.loading_project = project.id
+    try {
+        await confirm({
+            title: "Confirmar exclusão",
+            description: "Deseja mesmo excluir este projeto? está ação não poderá ser desfeita e ao excluir este projeto, todos os changelogs associados também serão removidos.",
+            confirmText: "Sim, excluir projeto",
+            action: async () => {
+                await projectApi.destroyProject(project.id)
+                    .then(() => projectStore.remove(project.id))
+            }
+        })
+
+        toast.success("Projeto excluido com sucesso")
+    } catch (error: unknown | FetchError<ResponseDefault>) {
+        const message = error instanceof FetchError
+            ? error.response?._data.message || "Erro ao tentar excluir este projeto."
+            : "Erro ao tentar excluir este projeto."
+        toast.error(message)
+    } finally {
+        state.loading_project = undefined
+    }
+}
+
 onMounted(async () => {
-    state.loading = true
     await projectApi.getProjects()
         .then((data) => (projectStore.projects = [...data]))
         .finally(() => (state.loading = false))
@@ -60,7 +89,7 @@ onMounted(async () => {
         <SkeletonCardProject v-for="i in 5" :key="i" />
     </div>
     <div class="w-full h-full" v-else>
-        <div class="w-full h-full flex" v-if="!projectStore.projects.length">
+        <div class="w-full h-full flex" v-if="!projectStore.projects.length && !state.loading">
             <div class="flex-1">
                 <Empty class="w-full h-full">
                     <EmptyHeader>
@@ -89,7 +118,7 @@ onMounted(async () => {
             </div>
             <!-- cards -->
             <CardProject v-for="project in projectStore.projects" :key="project.id" :data="project"
-                @edit="eventProjectEdit" />
+                :loading="state.loading_project === project.id" @edit="eventProjectEdit" @delete="eventProjectDelete" />
         </div>
     </div>
 

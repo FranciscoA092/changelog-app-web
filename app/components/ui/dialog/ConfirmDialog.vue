@@ -12,6 +12,7 @@ import {
 
 import { Loader2 } from 'lucide-vue-next'
 import { useConfirmDialog } from '@/composables/useConfirmDialog'
+import Button from '../button/Button.vue';
 
 const { state, onConfirm, close } = useConfirmDialog()
 </script>
@@ -28,10 +29,10 @@ const { state, onConfirm, close } = useConfirmDialog()
 
       <AlertDialogFooter>
         <div class="w-full flex flex-col gap-2 pt-4">
-          <AlertDialogAction :disabled="state.loading" @click="onConfirm">
+          <Button variant="destructive" :disabled="state.loading" @click="onConfirm">
             <Loader2 v-if="state.loading" class="mr-2 h-4 w-4 animate-spin" />
             {{ state.confirmText }}
-          </AlertDialogAction>
+          </Button>
           <AlertDialogCancel :disabled="state.loading" @click="close(false)">
             {{ state.cancelText }}
           </AlertDialogCancel>

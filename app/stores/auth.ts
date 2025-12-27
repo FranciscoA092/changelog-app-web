@@ -1,6 +1,7 @@
-import type { User } from "@/types/user";
+import type { User, UserProvider } from "@/types/user";
 import { USER_TOKEN_OF_SESSION_AUTH } from "~/utils/constants";
 import type { FetchError } from "ofetch";
+import type { Provider } from "~/types/provider";
 
 export const useAuthStore = defineStore("auth", () => {
   const token = ref<string | null>(null);
@@ -14,6 +15,14 @@ export const useAuthStore = defineStore("auth", () => {
   const isAuthenticated = computed(
     () => !!token.value && !!user.value?.email && !!cookie.value?.length
   );
+
+  function getProvider(
+    provider: Exclude<Provider, "manual">
+  ): UserProvider | null {
+    return (
+      user.value?.providers?.filter((i) => i.provider === provider)[0] ?? null
+    );
+  }
 
   function getUser() {
     return new Promise(
@@ -50,6 +59,7 @@ export const useAuthStore = defineStore("auth", () => {
     token,
     isAuthenticated,
     getUser,
+    getProvider,
     setAuthToken,
     setAuthSession,
     logout,

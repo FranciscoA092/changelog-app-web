@@ -30,7 +30,7 @@ import type { LaravelValidationErrors } from '@/types/api'
 import type { FormMode } from '@/types/form'
 import type { Project, ProjectForm } from '@/types/project'
 import type { Provider, ProviderRepository } from '@/types/provider'
-import { ExternalLink, Github, Keyboard, X } from 'lucide-vue-next'
+import { ExternalLink, Github, Gitlab, Keyboard, X } from 'lucide-vue-next'
 import { computed, reactive, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import apiProject from '~/api/apiProject'
@@ -50,6 +50,7 @@ const emit = defineEmits<{
 const providerApi = apiProvider()
 const projectApi = apiProject()
 const projectStore = useProjectStore()
+const authStore = useAuthStore()
 
 const state = reactive({
     loading: {
@@ -81,6 +82,11 @@ const getProviderRepositoriesPrivate = computed(
             .filter((repository) => repository.private)
             .sort((a, b) => a.name.localeCompare(b.name)) ?? [],
 )
+
+const providersEnable = computed(() => ({
+    gitlab: !!authStore.getProvider("gitlab")?.id,
+    github: !!authStore.getProvider("github")?.id
+}))
 
 const repositorySelected = computed(() => state.repositories.find((i) => i.id === form.provider_id))
 
@@ -188,8 +194,11 @@ watch(
                 <div class="w-full flex flex-col gap-2">
                     <BoxRadio v-model="form.provider" name="manual" title="Manual" :icon="Keyboard"
                         :disabled="mode === 'update'" />
-                    <BoxRadio v-model="form.provider" name="github" title="Github"
+                    <BoxRadio v-if="providersEnable.github" v-model="form.provider" name="github" title="Github"
                         description="Integre seus repositorios de forma fácil." :icon="Github"
+                        :disabled="mode === 'update'" @change="selectedProvider" />
+                    <BoxRadio v-else-if="providersEnable.gitlab" v-model="form.provider" name="gitlab" title="Gitlab"
+                        description="Integre seus repositorios de forma fácil." :icon="Gitlab"
                         :disabled="mode === 'update'" @change="selectedProvider" />
                 </div>
                 <FieldGroup v-if="form.provider === 'manual' || mode === 'update'">
@@ -221,7 +230,7 @@ watch(
                         </Label>
                     </Field>
                 </FieldGroup>
-                <FieldGroup v-else-if="form.provider === 'github'">
+                <FieldGroup v-else-if="form.provider === 'github' || form.provider === 'gitlab'">
                     <Field>
                         <FieldLabel>Repositório</FieldLabel>
                         <Skeleton class="w-full h-9" v-if="state.loading.repositories" />

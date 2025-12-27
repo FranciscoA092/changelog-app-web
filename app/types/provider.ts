@@ -1,4 +1,6 @@
-export type Provider = "manual" | "github";
+export type Provider = "manual" | "github" | "gitlab";
+
+export type ProviderIntent = "login" | "connect";
 
 export type ProviderRepository = {
   id: string;

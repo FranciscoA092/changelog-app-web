@@ -3,6 +3,9 @@ const endpoints = {
     login: "/auth/login",
     signup: "/auth/signup",
     user: "/user",
+    provider: {
+      connect: "/provider/:provider/connect",
+    },
   },
   projects: {
     get: "/application",

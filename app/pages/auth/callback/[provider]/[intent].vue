@@ -1,22 +1,29 @@
 <script setup lang="ts">
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '~/components/ui/empty';
-import type { Provider } from '~/types/provider';
+import type { Provider, ProviderIntent } from '~/types/provider';
 
 import GithubImage from '@/assets/images/github.svg'
+import GitlabImage from '@/assets/images/gitlab.svg'
+
 import { Spinner } from '~/components/ui/spinner';
+import { TriangleAlert } from 'lucide-vue-next';
 
 const route = useRoute()
 
 const provider = route.params.provider as Provider
-const tokenReceipt = route.query.token
+const intent = route.params.intent as ProviderIntent
+const tokenReceipt = route.query?.token
+const error = route.query?.error
 
 const authStore = useAuthStore()
 
-if (!tokenReceipt) navigateTo({ name: 'auth-Login' }, { replace: true })
+if (tokenReceipt) authStore.setAuthToken(tokenReceipt as string)
 
-authStore.setAuthToken(tokenReceipt as string)
+const logoProvider = computed(() => provider === 'gitlab' ? GitlabImage : GithubImage)
 
 onMounted(async () => {
+    if (error) return
+
     try {
 
         const user = await authStore.getUser()
@@ -37,16 +44,17 @@ onMounted(async () => {
 <template>
     <Empty>
         <EmptyHeader>
-            <EmptyMedia>
-                <img :src="GithubImage" class="w-20" />
+            <EmptyMedia :variant="!error ? 'default' : 'icon'">
+                <img :src="logoProvider" class="w-20" v-if="!error" />
+                <TriangleAlert v-else />
             </EmptyMedia>
             <EmptyTitle>{{ provider }}</EmptyTitle>
             <EmptyDescription>
-                Estamos conectando sua conta
+                {{ error || "Estamos conectando sua conta" }}
             </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-            <Spinner />
+            <Spinner v-if="!error" />
         </EmptyContent>
     </Empty>
 </template>

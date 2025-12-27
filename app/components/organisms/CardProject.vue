@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { EllipsisVertical, FolderCode, Github, MoveRight } from 'lucide-vue-next'
+import { EllipsisVertical, FolderCode, Github, Gitlab, MoveRight } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { CardDescription, CardTitle } from '@/components/ui/card'
 import type { Project } from '@/types/project'
@@ -57,6 +57,7 @@ function handleOpenProjectPublic() {
             <div class="size-12 rounded-full flex items-center justify-center bg-slate-100 transition group-hover:bg-primary group-hover:scale-105"
                 v-if="!data.logo">
                 <Github class="text-slate-400 group-hover:text-white" v-if="data.provider === 'github'" />
+                <Gitlab class="text-slate-400 group-hover:text-white" v-else-if="data.provider === 'gitlab'" />
                 <FolderCode class="text-slate-400 group-hover:text-white" v-else />
             </div>
             <img :src="data.logo" class="h-12" v-else />

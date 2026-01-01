@@ -17,8 +17,6 @@ const error = route.query?.error
 
 const authStore = useAuthStore()
 
-if (tokenReceipt) authStore.setAuthToken(tokenReceipt as string)
-
 const logoProvider = computed(() => provider === 'gitlab' ? GitlabImage : GithubImage)
 
 onMounted(async () => {
@@ -26,10 +24,9 @@ onMounted(async () => {
 
     try {
 
-        const user = await authStore.getUser()
+        const user = await authStore.getUser(tokenReceipt as string)
 
         authStore.setAuthSession({
-            token: tokenReceipt as string,
             user
         })
 

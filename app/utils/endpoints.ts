@@ -1,6 +1,7 @@
 const endpoints = {
   auth: {
     login: "/auth/login",
+    logout: "/auth/logout",
     signup: "/auth/signup",
     user: "/user",
     provider: {
@@ -25,7 +26,7 @@ const endpoints = {
     repositories: "/provider/:provider/repositories",
   },
   public: {
-    changelogs: "/public/changelog-entries",
+    changelogs: "/public/changelog-entries/:projectId",
     project: "/public/application/slug/:slug",
     follower: {
       request: "/public/application/follower/:project/request",

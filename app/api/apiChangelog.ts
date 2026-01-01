@@ -21,7 +21,7 @@ export default function apiChangelog() {
 
   function getPublicChangelogs(projectId: string) {
     return api<Array<Changelog>>(
-      endpoint(endpoints.changelog.get, { projectId })
+      endpoint(endpoints.public.changelogs, { projectId })
     );
   }
 

@@ -3,11 +3,12 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import Button from '@/components/ui/button/Button.vue'
 import { LogOut } from 'lucide-vue-next'
 import { computed } from 'vue'
+import { toast } from 'vue-sonner'
 import Profile from '~/components/organisms/Profile.vue'
 
 const authStore = useAuthStore()
 
-console.log(authStore.user)
+const { confirm } = useConfirmDialog()
 
 const openProfile = ref<boolean>(false)
 
@@ -21,9 +22,20 @@ function openProfileSidebar() {
     openProfile.value = true
 }
 
-function handleLogout() {
-    authStore.logout()
-    return navigateTo({ name: "auth-Login" })
+async function handleLogout() {
+    try {
+        await confirm({
+            title: "Como assim sair?",
+            description: "Deseja mesmo fazer logout de sua conta?",
+            confirmText: "Sim, sair",
+            action: async () => {
+                await authStore.logout()
+                navigateTo({ name: "auth-Login" })
+            }
+        })
+    } catch (error: any) {
+        toast.error(error.response?.data.message || "Erro ao tentar sair de sua conta, tente novamente")
+    }
 }
 </script>
 <template>

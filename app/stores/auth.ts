@@ -1,20 +1,16 @@
 import type { User, UserProvider } from "@/types/user";
-import { USER_TOKEN_OF_SESSION_AUTH } from "~/utils/constants";
 import type { FetchError } from "ofetch";
+import apiAuth from "~/api/apiAuth";
 import type { Provider } from "~/types/provider";
 
 export const useAuthStore = defineStore("auth", () => {
-  const token = ref<string | null>(null);
   const user = ref<User>();
-  const cookie = useCookie<string | null>(USER_TOKEN_OF_SESSION_AUTH, {
-    sameSite: "lax",
-    secure: true,
-  });
-  const api = useApi();
+  const initialized = ref<boolean>(false);
 
-  const isAuthenticated = computed(
-    () => !!token.value && !!user.value?.email && !!cookie.value?.length
-  );
+  const api = useApi();
+  const authApi = apiAuth();
+
+  const isAuthenticated = computed(() => !!user.value?.email);
 
   function getProvider(
     provider: Exclude<Provider, "manual">
@@ -24,43 +20,42 @@ export const useAuthStore = defineStore("auth", () => {
     );
   }
 
-  function getUser() {
+  function getUser(token: string = "") {
     return new Promise(
       (
         resolve: (value: User) => void,
         reject: (reason: FetchError) => void
       ) => {
-        api<User>(endpoint(endpoints.auth.user))
+        const options: any = {};
+
+        if (token) {
+          options.headers = {
+            Authorization: `Bearer ${token}`,
+          };
+        }
+
+        api<User>(endpoint(endpoints.auth.user), options)
           .then((data) => resolve(data))
           .catch((error) => reject(error));
       }
     );
   }
 
-  function setAuthToken(value: string) {
-    token.value = value;
-    cookie.value = value;
-  }
-
-  function setAuthSession(data: { token: string; user: User }) {
-    token.value = data.token;
+  function setAuthSession(data: { user: User }) {
     user.value = { ...data.user };
-    cookie.value = data.token;
   }
 
-  function logout() {
+  async function logout() {
     user.value = undefined;
-    token.value = null;
-    cookie.value = null;
+    await authApi.logout();
   }
 
   return {
     user,
-    token,
+    initialized,
     isAuthenticated,
     getUser,
     getProvider,
-    setAuthToken,
     setAuthSession,
     logout,
   };

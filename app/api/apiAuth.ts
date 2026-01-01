@@ -11,6 +11,12 @@ export default function apiAuth() {
     });
   }
 
+  function logout() {
+    return api(endpoint(endpoints.auth.logout), {
+      method: "POST",
+    });
+  }
+
   function signup(payload: AuthSignup) {
     return api<ResponseAuthLogin>(endpoint(endpoints.auth.signup), {
       method: "POST",
@@ -18,5 +24,5 @@ export default function apiAuth() {
     });
   }
 
-  return { login, signup };
+  return { login, logout, signup };
 }

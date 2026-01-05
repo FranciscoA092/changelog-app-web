@@ -18,7 +18,8 @@ import { toast } from 'vue-sonner'
 import apiProject from '~/api/apiProject'
 import ProjectForm from '~/components/forms/project/ProjectForm.vue'
 import { FetchError } from 'ofetch'
-import type { ResponseDefault } from '~/types/api'
+import type { PaginationMeta, RequestPaginationParams, ResponseDefault } from '~/types/api'
+import { Pagination } from '~/components/ui/pagination'
 
 definePageMeta({
     layout: "user",
@@ -39,6 +40,14 @@ const state = reactive({
     loading_project: undefined as string | undefined,
     openModalProject: false,
     project: undefined as Project | undefined,
+    pagination: {
+        current_page: 1,
+        from: 1,
+        last_page: 1,
+        total: 1,
+        per_page: 10,
+        to: 1
+    } as PaginationMeta
 })
 
 function openModalProject() {
@@ -78,10 +87,34 @@ async function eventProjectDelete(project: Project) {
     }
 }
 
-onMounted(async () => {
-    await projectApi.getProjects()
-        .then((data) => (projectStore.projects = [...data]))
+async function loadProjects(params: RequestPaginationParams = {
+    page: 1, per_page: 10
+}) {
+    state.loading = true
+    await projectApi.getProjects(params)
+        .then(({ data, meta }) => {
+            state.pagination = { ...meta }
+            projectStore.projects = [...data]
+        })
         .finally(() => (state.loading = false))
+}
+
+async function handleNextPage() {
+    await loadProjects({
+        page: state.pagination.current_page + 1,
+        per_page: state.pagination.per_page
+    })
+}
+
+async function handlePreviousPage() {
+    await loadProjects({
+        page: state.pagination.current_page - 1,
+        per_page: state.pagination.per_page
+    })
+}
+
+onMounted(async () => {
+    await loadProjects()
 })
 </script>
 <template>
@@ -111,7 +144,7 @@ onMounted(async () => {
         </div>
         <div class="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 p-8" v-else>
             <!-- add -->
-            <div class="w-full min-h-[260px] bg-slate-100 text-slate-500 rounded-4xl group p-8 flex flex-col items-center justify-center text-center gap-4 transition hover:bg-primary hover:text-white hover:shadow-2xl hover:scale-105 cursor-pointer"
+            <div class="w-full sm:min-h-[260px] bg-slate-100 text-slate-500 rounded-4xl group p-8 flex flex-row sm:flex-col items-center justify-center text-center gap-4 transition hover:bg-primary hover:text-white hover:shadow-2xl hover:scale-105 cursor-pointer"
                 @click="openModalProject">
                 <Plus class="size-12" />
                 <span>Clique aqui e adicione mais projetos</span>
@@ -119,6 +152,25 @@ onMounted(async () => {
             <!-- cards -->
             <CardProject v-for="project in projectStore.projects" :key="project.id" :data="project"
                 :loading="state.loading_project === project.id" @edit="eventProjectEdit" @delete="eventProjectDelete" />
+
+            <div class="col-span-1 sm:col-span-2 md:col-span-4" v-if="state.pagination.last_page > 1">
+                <Pagination v-slot="{ page }" :items-per-page="state.pagination.per_page"
+                    :page="state.pagination.current_page" :total="state.pagination.total" :default-page="1">
+                    <PaginationContent v-slot="{ items }">
+                        <PaginationPrevious @click="handlePreviousPage" />
+                        <template v-for="(item, index) in items" :key="index">
+                            <PaginationItem v-if="item.type === 'page'" :value="item.value"
+                                :is-active="item.value === page">
+                                {{ item.value }}
+                            </PaginationItem>
+                        </template>
+
+                        <PaginationEllipsis v-if="items.length > 6" :index="4" />
+                        <PaginationNext @click="handleNextPage" />
+                    </PaginationContent>
+                </Pagination>
+            </div>
+
         </div>
     </div>
 

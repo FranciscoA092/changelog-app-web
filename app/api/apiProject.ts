@@ -1,11 +1,20 @@
-import type { ResponseGetProjects } from "~/types/api";
+import type { RequestPaginationParams, ResponseGetProjects } from "~/types/api";
 import type { Project, ProjectForm } from "~/types/project";
 
 export default function apiProject() {
   const api = useApi();
 
-  function getProjects() {
-    return api<ResponseGetProjects>(endpoint(endpoints.projects.get));
+  function getProjects(
+    params: RequestPaginationParams = {
+      page: 1,
+      per_page: 10,
+    }
+  ) {
+    const url =
+      endpoint(endpoints.projects.get) +
+      "?" +
+      new URLSearchParams(params as any).toString();
+    return api<ResponseGetProjects>(url);
   }
 
   function getProject(id: string) {

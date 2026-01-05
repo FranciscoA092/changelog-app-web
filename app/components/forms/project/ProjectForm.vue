@@ -181,7 +181,7 @@ watch(
 </script>
 <template>
     <Sheet v-model:open="show">
-        <SheetContent :hidden-close="true">
+        <SheetContent :hidden-close="true" class="w-full">
             <SheetHeader class="h-20 px-8 flex-row items-center">
                 <SheetTitle class="flex-1">Cadastro de projeto</SheetTitle>
                 <SheetClose>
@@ -190,7 +190,7 @@ watch(
                     </Button>
                 </SheetClose>
             </SheetHeader>
-            <div class="w-full flex flex-col space-y-4 px-8">
+            <div class="w-full flex flex-col space-y-4 px-8 overflow-auto">
                 <div class="w-full flex flex-col gap-2">
                     <BoxRadio v-model="form.provider" name="manual" title="Manual" :icon="Keyboard"
                         :disabled="mode === 'update'" />

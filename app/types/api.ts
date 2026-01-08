@@ -57,3 +57,9 @@ export type PayloadStoreChangelogEntrie = {
   description: string;
   release_at: string;
 };
+
+export type PayloadUserChangePassword = {
+  current_password: string;
+  password: string;
+  password_confirmation: string;
+};

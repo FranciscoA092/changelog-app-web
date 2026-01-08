@@ -16,6 +16,11 @@ const userImageProfile = computed(
         authStore.user?.avatar ??
         'https://api.controlemensal.app.br/uploads/8245b65e-5dfa-4019-be86-c2617431e8f3.png',
 )
+
+function goTo(name: string) {
+    model.value = false
+    navigateTo({ name })
+}
 </script>
 <template>
     <Sheet v-model:open="model">
@@ -54,12 +59,14 @@ const userImageProfile = computed(
                 <div class="w-full flex flex-col gap-2">
                     <small class="text-slate-500">Minha conta</small>
                     <div class="w-full bg-slate-100 flex flex-col rounded-xl px-4">
-                        <div class="w-full flex items-center gap-4 text-sm py-4">
+                        <div class="w-full flex items-center gap-4 text-sm py-4"
+                            @click="goTo('settings-password-change')">
                             <UserPen class="size-5" />
                             <span>Editar minhas informações</span>
                         </div>
                         <Separator class="w-10" />
-                        <div class="w-full flex items-center gap-4 text-sm py-4">
+                        <div class="w-full flex items-center gap-4 text-sm py-4"
+                            @click="goTo('settings-PasswordChange')">
                             <LockKeyhole class="size-5" />
                             <span>Alterar senha</span>
                         </div>

@@ -8,6 +8,9 @@ const endpoints = {
       connect: "/provider/:provider/connect",
     },
   },
+  user: {
+    change_password: "/user/change-password",
+  },
   projects: {
     get: "/application",
     show: "/application/:id",

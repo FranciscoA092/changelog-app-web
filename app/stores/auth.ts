@@ -12,6 +12,20 @@ export const useAuthStore = defineStore("auth", () => {
 
   const isAuthenticated = computed(() => !!user.value?.email);
 
+  const canCreateProjects = computed(
+    () =>
+      user.value &&
+      user.value.subscription.usage.projects <
+        user.value.subscription.limits.projects
+  );
+
+  const canCreateChangelogs = computed(
+    () =>
+      user.value &&
+      user.value.subscription.usage.changelogs <
+        user.value.subscription.limits.changelogs
+  );
+
   function getProvider(
     provider: Exclude<Provider, "manual">
   ): UserProvider | null {
@@ -45,6 +59,18 @@ export const useAuthStore = defineStore("auth", () => {
     user.value = { ...data.user };
   }
 
+  function incrementUsageLimitProject() {
+    if (user.value) {
+      user.value.subscription.usage.projects += 1;
+    }
+  }
+
+  function incrementUsageLimitChangelogs() {
+    if (user.value) {
+      user.value.subscription.usage.changelogs += 1;
+    }
+  }
+
   async function logout() {
     user.value = undefined;
     await authApi.logout();
@@ -54,9 +80,13 @@ export const useAuthStore = defineStore("auth", () => {
     user,
     initialized,
     isAuthenticated,
+    canCreateProjects,
+    canCreateChangelogs,
     getUser,
     getProvider,
     setAuthSession,
     logout,
+    incrementUsageLimitChangelogs,
+    incrementUsageLimitProject,
   };
 });

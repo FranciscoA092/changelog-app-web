@@ -52,12 +52,18 @@ const projectApi = apiProject()
 const projectStore = useProjectStore()
 const authStore = useAuthStore()
 
+const {
+    errors,
+    hasError,
+    getError,
+    cleanErrors
+} = useValidationErrors()
+
 const state = reactive({
     loading: {
         submit: false,
         repositories: false,
     },
-    errors: {} as LaravelValidationErrors['errors'],
     repositories: [] as Array<ProviderRepository>,
 })
 
@@ -88,6 +94,15 @@ const providersEnable = computed(() => ({
     github: !!authStore.getProvider("github")?.id
 }))
 
+const styleOptionsProvider = computed(() => {
+    let cols = 1
+
+    if (providersEnable.value.github) cols++
+    if (providersEnable.value.gitlab) cols++
+
+    return `grid-cols-${cols}`
+})
+
 const repositorySelected = computed(() => state.repositories.find((i) => i.id === form.provider_id))
 
 const mode = computed<FormMode>(() => (props.data?.id ? 'update' : 'create'))
@@ -97,7 +112,7 @@ function handleErrorLogo(data: string) {
 }
 
 function resetForm() {
-    state.errors = {}
+    cleanErrors()
     form.name = ''
     form.description = ''
     form.logo = ''
@@ -118,6 +133,7 @@ async function loadRepositoriesProvider(provider: Provider) {
 
 async function handleSubmit() {
     state.loading.submit = true
+    cleanErrors()
 
     if (form.provider !== 'manual' && mode.value === 'create') {
         form.name = repositorySelected.value?.full_name as string
@@ -141,9 +157,8 @@ async function handleSubmit() {
         toast.success(`Projeto ${mode.value === 'create' ? 'salvo' : 'atualizado'} com sucesso`)
         emit('saved')
     } catch (error: unknown | FetchError<LaravelValidationErrors>) {
-        console.log('___', error)
         if (error instanceof FetchError && error.status === 422) {
-            state.errors = { ...error.response?._data.errors }
+            errors.value = { ...error.response?._data.errors }
         } else if (error instanceof FetchError) {
             toast.error(
                 error.response?._data.message ||
@@ -191,28 +206,27 @@ watch(
                 </SheetClose>
             </SheetHeader>
             <div class="w-full flex flex-col space-y-4 px-8 overflow-auto">
-                <div class="w-full flex flex-col gap-2">
+
+                <div class="w-full grid gap-2" :class="styleOptionsProvider">
                     <BoxRadio v-model="form.provider" name="manual" title="Manual" :icon="Keyboard"
                         :disabled="mode === 'update'" />
                     <BoxRadio v-if="providersEnable.github" v-model="form.provider" name="github" title="Github"
-                        description="Integre seus repositorios de forma fácil." :icon="Github"
-                        :disabled="mode === 'update'" @change="selectedProvider" />
-                    <BoxRadio v-else-if="providersEnable.gitlab" v-model="form.provider" name="gitlab" title="Gitlab"
-                        description="Integre seus repositorios de forma fácil." :icon="Gitlab"
-                        :disabled="mode === 'update'" @change="selectedProvider" />
+                        :icon="Github" :disabled="mode === 'update'" @change="selectedProvider" />
+                    <BoxRadio v-if="providersEnable.gitlab" v-model="form.provider" name="gitlab" title="Gitlab"
+                        :icon="Gitlab" :disabled="mode === 'update'" @change="selectedProvider" />
                 </div>
                 <FieldGroup v-if="form.provider === 'manual' || mode === 'update'">
                     <InputLogoProject v-model="form.logo" @error="handleErrorLogo" />
-                    <Field :data-invalid="!!state.errors.name">
+                    <Field :data-invalid="hasError('name')">
                         <FieldLabel>Nome do projeto</FieldLabel>
                         <Input v-model="form.name" id="project_name" placeholder="repository cookie" />
-                        <FieldError>{{ state.errors.name }}</FieldError>
+                        <FieldError>{{ getError('name') }}</FieldError>
                     </Field>
-                    <Field :data-invalid="!!state.errors.description">
+                    <Field :data-invalid="hasError('description')">
                         <FieldLabel>Descrição</FieldLabel>
                         <Textarea v-model="form.description" />
                         <FieldDescription>Adicione uma breve descrição ou resumo deste projeto.</FieldDescription>
-                        <FieldError>{{ state.errors.description }}</FieldError>
+                        <FieldError>{{ getError('description') }}</FieldError>
                     </Field>
                     <Field>
                         <Label

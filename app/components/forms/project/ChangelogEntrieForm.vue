@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import apiChangelog from '@/api/apiChangelog'
 import { Button } from '@/components/ui/button'
-import { MarkdownViewer } from '@/components/ui/markedown'
+import { MarkdownEditor, MarkdownViewer } from '@/components/ui/markedown'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import Separator from '@/components/ui/separator/Separator.vue'
 import { Spinner } from '@/components/ui/spinner'
 //import { useConfirmDialog } from '@/composables/useConfirmDialog'
-import type { PayloadStoreChangelogEntrie, ResponseDefault } from '@/types/api'
+import type { LaravelValidationErrors, PayloadStoreChangelogEntrie, ResponseDefault } from '@/types/api'
 import type { Changelog } from '@/types/changelog'
 import type { Project } from '@/types/project'
 import { BrushCleaning, Save, Trash2 } from 'lucide-vue-next'
@@ -30,6 +30,7 @@ const emit = defineEmits<{
 const changelogApi = apiChangelog()
 
 const { confirm } = useConfirmDialog()
+const { errors, hasError, getError, cleanErrors } = useValidationErrors()
 
 const state = reactive({
   id: props.data?.id ?? (null as string | null),
@@ -57,6 +58,7 @@ function resetForm() {
 
 async function handleSubmit() {
   state.loading = true
+  cleanErrors()
   try {
     form.release_at = state.id ? form.release_at : new Date().toISOString().slice(0, 10)
 
@@ -66,12 +68,13 @@ async function handleSubmit() {
 
     toast.success('Changelog salvo com sucesso')
     emit('saved', response)
-  } catch (error: unknown | FetchError<ResponseDefault>) {
-    console.log('_error', error)
+  } catch (error: unknown | FetchError<LaravelValidationErrors>) {
     const errorMessage = error instanceof FetchError
       ? error.response?._data.message || ''
       : 'Não possivel salvar seu changelog no momento, tente novamente mais tarde.'
     toast.error(errorMessage)
+
+    if (error instanceof FetchError && error.status === 422) errors.value = { ...error.response?._data.errors }
   } finally {
     state.loading = false
   }
@@ -91,8 +94,11 @@ async function handleDelete() {
         })
       },
     })
-  } catch (error) {
-    console.log('__ERROR', error)
+  } catch (error: unknown | FetchError<ResponseDefault>) {
+    const errorMessage = error instanceof FetchError
+      ? error.response?._data.message || ''
+      : 'Não possivel excluir seu changelog no momento, tente novamente mais tarde.'
+    toast.error(errorMessage)
   }
 }
 
@@ -116,8 +122,8 @@ watch(
     <ResizableHandle />
     <ResizablePanel>
       <div class="w-full h-full flex flex-col">
-        <textarea class="flex-1 p-8 outline-none bg-slate-100 focus:bg-white transition overflow-auto"
-          placeholder="Coloque seu conteúdo aqui ..." v-model="form.description" />
+        <MarkdownEditor v-model="form.description" placeholder="Coloque seu conteúdo aqui ..."
+          :error="getError('description') || getError('title')" />
         <div class="w-full flex items-center gap-4 border-t p-4">
           <input v-model="form.title" class="w-full h-10 border-0 px-4 outline-none" placeholder="Titulo da release" />
           <Separator orientation="vertical" />

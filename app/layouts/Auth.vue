@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import CoverImage from "@/assets/images/placeholder.svg"
 import { GalleryVerticalEnd } from "lucide-vue-next";
+import Cover from '@/assets/images/cover.png'
 </script>
 <template>
     <div class="grid min-h-svh lg:grid-cols-2">
@@ -19,9 +20,9 @@ import { GalleryVerticalEnd } from "lucide-vue-next";
                 </div>
             </div>
         </div>
-        <div class="bg-muted relative hidden lg:block">
-            <img :src="CoverImage" alt="Image"
-                class="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale">
+        <div class="bg-muted relative hidden lg:block bg-size-[100%]" :style="`background-image: url(${Cover})`">
+            <!-- <img :src="Cover" alt="Image"
+                class="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"> -->
         </div>
     </div>
 </template>

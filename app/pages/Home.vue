@@ -32,6 +32,7 @@ useHead({
 
 const projectApi = apiProject()
 const projectStore = useProjectStore()
+const authStore = useAuthStore()
 
 const { confirm } = useConfirmDialog()
 
@@ -49,6 +50,8 @@ const state = reactive({
         to: 1
     } as PaginationMeta
 })
+
+const hasBannerToSubscription = computed(() => authStore.user?.subscription.plan === "free")
 
 function openModalProject() {
     state.openModalProject = true
@@ -143,11 +146,19 @@ onMounted(async () => {
             </div>
         </div>
         <div class="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 p-8" v-else>
-            <!-- add -->
-            <div class="w-full sm:min-h-[260px] bg-slate-100 text-slate-500 rounded-4xl group p-8 flex flex-row sm:flex-col items-center justify-center text-center gap-4 transition hover:bg-primary hover:text-white hover:shadow-2xl hover:scale-105 cursor-pointer"
+            <div v-if="authStore.canCreateProjects"
+                class="w-full sm:min-h-[260px] bg-slate-100 text-slate-500 rounded-4xl group p-8 flex flex-row sm:flex-col items-center justify-center text-center gap-4 transition hover:bg-primary hover:text-white hover:shadow-2xl hover:scale-105 cursor-pointer"
                 @click="openModalProject">
                 <Plus class="size-12" />
                 <span>Clique aqui e adicione mais projetos</span>
+            </div>
+
+            <div v-if="hasBannerToSubscription"
+                class="w-full sm:min-h-[260px] bg-slate-100 text-slate-500 rounded-4xl group p-8 flex flex-row sm:flex-col items-center justify-center text-center gap-4 transition hover:bg-primary hover:text-white hover:shadow-2xl hover:scale-105 cursor-pointer"
+                @click="openModalProject">
+                <h2 class="text-lg font-bold">Leve seus changelogs para o próximo nível 🚀</h2>
+                <span class="text-sm">Desbloqueie recursos premium, automações e mais controle sobre suas
+                    releases.</span>
             </div>
             <!-- cards -->
             <CardProject v-for="project in projectStore.projects" :key="project.id" :data="project"

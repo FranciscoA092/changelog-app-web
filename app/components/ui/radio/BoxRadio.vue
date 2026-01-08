@@ -33,22 +33,13 @@ function handleClick() {
 }
 </script>
 <template>
-  <div
-    class="w-full p-4 flex items-center gap-4 rounded-lg border-2 group transition cursor-pointer"
-    :class="[style]"
-    @click="handleClick"
-  >
-    <component
-      v-if="icon"
-      :is="icon"
-      :class="isActive ? 'text-primary' : 'text-slate-500 group-hover:text-primary'"
-    />
+  <div class="w-full p-4 flex flex-wrap items-center gap-4 rounded-lg border-2 group transition cursor-pointer"
+    :class="[style]" @click="handleClick">
+    <component v-if="icon" :is="icon" class="shrink-0"
+      :class="isActive ? 'text-primary' : 'text-slate-500 group-hover:text-primary'" />
     <div class="flex-1 flex flex-col items-start justify-end">
-      <span
-        class="text-sm group-hover:text-primary group-hover:font-bold"
-        :class="isActive ? 'text-primary font-bold' : 'text-slate-600'"
-        >{{ title }}</span
-      >
+      <span class="text-sm group-hover:text-primary group-hover:font-bold"
+        :class="isActive ? 'text-primary font-bold' : 'text-slate-600'">{{ title }}</span>
       <small class="text-[10px] text-slate-500" v-if="description">{{ description }}</small>
     </div>
   </div>

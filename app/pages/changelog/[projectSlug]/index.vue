@@ -4,7 +4,6 @@ import { MarkdownViewer } from '@/components/ui/markedown'
 import Separator from '@/components/ui/separator/Separator.vue'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { Changelog } from '@/types/changelog'
-import type { Project } from '@/types/project'
 import { dateToExtensive } from '@/utils/date'
 import { GalleryVerticalEnd } from 'lucide-vue-next'
 import { computed, onMounted, reactive } from 'vue'
@@ -48,10 +47,21 @@ onMounted(async () => {
 
 const projectId = computed(() => project.value?.id as string)
 
+const changelogs = computed(() => state.changelogs.length ? state.changelogs.map((changelog) => {
+    const description = !changelog.description.startsWith("#")
+        ? "# " + changelog.title + " \n --- \n " + changelog.description
+        : changelog.description
+
+    return {
+        ...changelog,
+        description
+    }
+}) : [])
+
 async function loadChangelogs() {
     state.loading_list = true
     await changelogApi.getPublicChangelogs(projectId.value)
-        .then((data) => (state.changelogs = { ...data }))
+        .then((data) => (state.changelogs = [...data]))
         .catch((error) => console.log('__error', error))
         .finally(() => state.loading_list = false)
 }
@@ -114,17 +124,20 @@ async function loadChangelogs() {
                         </div>
                     </div>
                 </div>
-                <div v-for="changelog in state.changelogs" :key="changelog.id" class="w-full last:flex-1 flex" v-else>
-                    <div class="border-r hidden md:block">
-                        <div class="text-xs sticky top-10 mt-8 pr-8">
-                            <span>{{ dateToExtensive(changelog.release_at) }}</span>
+
+                <template v-else-if="state.changelogs.length > 0">
+                    <div v-for="changelog in changelogs" :key="changelog.id" class="w-full last:flex-1 flex">
+                        <div class="border-r hidden md:block">
+                            <div class="text-xs sticky top-10 mt-8 pr-8">
+                                <span>{{ dateToExtensive(changelog.release_at) }}</span>
+                            </div>
+                        </div>
+                        <div class="flex-1 px-8 pb-8">
+                            <span class="md:hidden">{{ dateToExtensive(changelog.release_at) }}</span>
+                            <MarkdownViewer :content="changelog.description" />
                         </div>
                     </div>
-                    <div class="flex-1 px-8 pb-8">
-                        <span class="md:hidden">{{ dateToExtensive(changelog.release_at) }}</span>
-                        <MarkdownViewer :content="changelog.description" />
-                    </div>
-                </div>
+                </template>
             </div>
         </template>
     </NuxtLayout>

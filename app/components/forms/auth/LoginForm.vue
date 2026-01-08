@@ -26,9 +26,11 @@ const props = defineProps<{
 const authApi = apiAuth()
 const authStore = useAuthStore()
 
+const { errors, hasError, cleanErrors, getError } = useValidationErrors()
+
 const state = reactive({
     loading: false as boolean,
-    errors: {} as Record<string, string[]>,
+    //errors: {} as Record<string, string[]>,
 })
 
 const form = reactive<AuthLogin>({
@@ -38,11 +40,10 @@ const form = reactive<AuthLogin>({
 
 async function handleSubmit() {
     state.loading = true
-    state.errors = {}
+    cleanErrors()
     await authApi.login(form)
         .then(({ data }) => {
             authStore.setAuthSession({
-                token: data.access_token,
                 user: data.user
             })
 
@@ -50,7 +51,7 @@ async function handleSubmit() {
         })
         .catch((error: FetchError<LaravelValidationErrors>) => {
             if (error.status === 422) {
-                state.errors = { ...error.response?._data?.errors }
+                errors.value = { ...error.response?._data?.errors }
                 return
             }
             toast.info(error.response?._data?.message || 'E-mail ou Senha inválido(s)')
@@ -68,12 +69,12 @@ async function handleSubmit() {
                     Insira seu e-mail abaixo para acessar sua conta.
                 </p>
             </div>
-            <Field :data-invalid="!!state.errors.login">
+            <Field :data-invalid="hasError('login')">
                 <FieldLabel for="email"> Email </FieldLabel>
                 <Input v-model="form.login" id="email" type="email" placeholder="m@example.com" required />
-                <FieldError>{{ state.errors.login }}</FieldError>
+                <FieldError>{{ getError('login') }}</FieldError>
             </Field>
-            <Field :data-invalid="!!state.errors.password">
+            <Field :data-invalid="hasError('password')">
                 <div class="flex items-center">
                     <FieldLabel for="password"> Senha </FieldLabel>
                     <a href="#" class="ml-auto text-sm underline-offset-4 hover:underline">
@@ -81,7 +82,7 @@ async function handleSubmit() {
                     </a>
                 </div>
                 <Input v-model="form.password" id="password" type="password" placeholder="digite sua senha" required />
-                <FieldError>{{ state.errors.password }}</FieldError>
+                <FieldError>{{ getError('password') }}</FieldError>
             </Field>
             <Field>
                 <Button type="submit" :disabled="state.loading">

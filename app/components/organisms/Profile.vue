@@ -1,18 +1,15 @@
 <script setup lang="ts">
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { Check, LockKeyhole, Trash2, UserPen, X } from 'lucide-vue-next';
+import { LockKeyhole, Trash2, UserPen, X } from 'lucide-vue-next';
 import Separator from '../ui/separator/Separator.vue';
 import Button from '../ui/button/Button.vue';
 
-import GithubImage from '@/assets/images/github.svg'
-import GitlabImage from '@/assets/images/gitlab.svg'
 import ConnectProvider from './ConnectProvider.vue';
+import SubscriptionPlan from './SubscriptionPlan.vue';
 
 const model = defineModel<boolean>({ required: true })
 
 const authStore = useAuthStore()
-
-const gitProvider = useGitProvider()
 
 const userImageProfile = computed(
     () =>
@@ -31,7 +28,7 @@ const userImageProfile = computed(
                     </Button>
                 </SheetClose>
             </SheetHeader>
-            <div class="w-full flex flex-col gap-8 px-8">
+            <div class="w-full flex flex-col gap-8 px-8 overflow-auto">
                 <div class="flex flex-col items-center justify-center">
                     <Avatar class="size-28">
                         <AvatarImage :src="userImageProfile" />
@@ -39,6 +36,10 @@ const userImageProfile = computed(
                     </Avatar>
                     <span class="font-bold text-lg mt-4">{{ authStore.user?.name }}</span>
                     <small class="text-slate-500">{{ authStore.user?.email }}</small>
+                </div>
+
+                <div class="w-full flex flex-col gap-2">
+                    <SubscriptionPlan @navigate="() => model = false" />
                 </div>
 
                 <div class="w-full flex flex-col gap-2">

@@ -33,6 +33,10 @@ const endpoints = {
       register: "/public/application/follower/:project/register",
     },
   },
+  plan: {
+    checkout: "/plans/checkout/:plan",
+    portal: "/plans/billing-portal",
+  },
 } as const;
 
 export default endpoints;

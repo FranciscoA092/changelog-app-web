@@ -13,7 +13,7 @@ import {
 import { SkeletonCardChangelog } from '@/components/ui/skeleton'
 import type { Changelog } from '@/types/changelog'
 import type { Project } from '@/types/project'
-import { ArrowLeft, HandMetal, Plus } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, HandMetal, Plus } from 'lucide-vue-next'
 import { onMounted, reactive } from 'vue'
 import apiChangelog from '~/api/apiChangelog'
 import apiProject from '~/api/apiProject'
@@ -29,6 +29,8 @@ const projectId = route.params.projectId as string
 const projectApi = apiProject()
 const changelogApi = apiChangelog()
 
+const authStore = useAuthStore()
+
 const state = reactive({
     loading: {
         list: false as boolean,
@@ -38,6 +40,10 @@ const state = reactive({
     changelogSelected: null as string | null,
     changelogs: [] as Array<Changelog>,
 })
+
+const messageEmpty = computed(() => authStore.canCreateChangelogs
+    ? "Hm, isso não está certo, vamos vou te ajudar, clique no botão logo abaixo e registre oprimeiro changelog do seu projeto."
+    : "Parece que atingiu o limite do seu plano, clique no botão abaixo e faça upgrade.")
 
 onMounted(async () => {
     await projectApi.getProject(projectId).then(async (data) => {
@@ -96,14 +102,17 @@ async function loadChangelogs() {
                         </EmptyMedia>
                         <EmptyTitle>Sem changelog</EmptyTitle>
                         <EmptyDescription>
-                            Hm, isso não está certo, vamos vou te ajudar, clique no botão logo abaixo e registre o
-                            primeiro changelog do seu projeto.
+                            {{ messageEmpty }}
                         </EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>
-                        <Button @click="goToChangelogEdit">
+                        <Button v-if="authStore.canCreateChangelogs" @click="goToChangelogEdit">
                             Adicionar changelog
                             <Plus />
+                        </Button>
+                        <Button v-else @click="goToChangelogEdit">
+                            Planos de assinatura
+                            <ArrowRight />
                         </Button>
                     </EmptyContent>
                 </Empty>
@@ -111,7 +120,8 @@ async function loadChangelogs() {
         </div>
         <div class="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 p-8"
             v-else-if="state.changelogs.length > 0 && !state.loading.list">
-            <div class="w-full flex items-center justify-center gap-4 p-4 rounded-2xl border border-transparent bg-slate-100 text-slate-500 group transition hover:bg-primary hover:text-white hover:border-primary hover:scale-105 hover:shadow-2xl cursor-pointer"
+            <div v-if="authStore.canCreateChangelogs"
+                class="w-full flex items-center justify-center gap-4 p-4 rounded-2xl border border-transparent bg-slate-100 text-slate-500 group transition hover:bg-primary hover:text-white hover:border-primary hover:scale-105 hover:shadow-2xl cursor-pointer"
                 @click="goToChangelogEdit">
                 <Plus />
                 <span>Adicionar changelog</span>

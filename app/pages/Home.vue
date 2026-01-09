@@ -76,10 +76,11 @@ async function eventProjectDelete(project: Project) {
             action: async () => {
                 await projectApi.destroyProject(project.id)
                     .then(() => projectStore.remove(project.id))
+                toast.success("Projeto excluido com sucesso")
+                authStore.decrementUsageLimitProject()
             }
         })
 
-        toast.success("Projeto excluido com sucesso")
     } catch (error: unknown | FetchError<ResponseDefault>) {
         const message = error instanceof FetchError
             ? error.response?._data.message || "Erro ao tentar excluir este projeto."
@@ -119,6 +120,10 @@ async function handlePreviousPage() {
 onMounted(async () => {
     await loadProjects()
 })
+
+function goToPlans() {
+    navigateTo({ name: "Plans" })
+}
 </script>
 <template>
     <div class="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 p-8" v-if="state.loading">
@@ -155,7 +160,7 @@ onMounted(async () => {
 
             <div v-if="hasBannerToSubscription"
                 class="w-full sm:min-h-[260px] bg-slate-100 text-slate-500 rounded-4xl group p-8 flex flex-row sm:flex-col items-center justify-center text-center gap-4 transition hover:bg-primary hover:text-white hover:shadow-2xl hover:scale-105 cursor-pointer"
-                @click="openModalProject">
+                @click="goToPlans">
                 <h2 class="text-lg font-bold">Leve seus changelogs para o próximo nível 🚀</h2>
                 <span class="text-sm">Desbloqueie recursos premium, automações e mais controle sobre suas
                     releases.</span>

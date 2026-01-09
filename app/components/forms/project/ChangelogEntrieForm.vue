@@ -29,6 +29,8 @@ const emit = defineEmits<{
 
 const changelogApi = apiChangelog()
 
+const authStore = useAuthStore()
+
 const { confirm } = useConfirmDialog()
 const { errors, hasError, getError, cleanErrors } = useValidationErrors()
 
@@ -66,6 +68,10 @@ async function handleSubmit() {
       ? await changelogApi.updateChangelog(props.project.id, state.id, { ...form })
       : await changelogApi.storeChangelog(props.project.id as string, { ...form })
 
+    if (state.id) {
+      authStore.incrementUsageLimitChangelogs()
+    }
+
     toast.success('Changelog salvo com sucesso')
     emit('saved', response)
   } catch (error: unknown | FetchError<LaravelValidationErrors>) {
@@ -90,6 +96,7 @@ async function handleDelete() {
         await changelogApi.destroyChangelog(props.project.id as string, state.id as string).then(() => {
           emit('deleted', state.id as string)
           toast.success('Changelog excluido com sucesso')
+          authStore.decrementUsageLimitChangelogs()
           resetForm()
         })
       },

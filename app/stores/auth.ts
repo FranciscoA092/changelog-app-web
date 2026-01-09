@@ -65,9 +65,21 @@ export const useAuthStore = defineStore("auth", () => {
     }
   }
 
+  function decrementUsageLimitProject() {
+    if (user.value && user.value.subscription.usage.projects > 0) {
+      user.value.subscription.usage.projects -= 1;
+    }
+  }
+
   function incrementUsageLimitChangelogs() {
     if (user.value) {
       user.value.subscription.usage.changelogs += 1;
+    }
+  }
+
+  function decrementUsageLimitChangelogs() {
+    if (user.value && user.value.subscription.usage.changelogs > 0) {
+      user.value.subscription.usage.changelogs -= 1;
     }
   }
 
@@ -87,6 +99,8 @@ export const useAuthStore = defineStore("auth", () => {
     setAuthSession,
     logout,
     incrementUsageLimitChangelogs,
+    decrementUsageLimitChangelogs,
     incrementUsageLimitProject,
+    decrementUsageLimitProject,
   };
 });

@@ -150,6 +150,7 @@ async function handleSubmit() {
 
         if (mode.value === 'create') {
             projectStore.projects.push({ ...response })
+            authStore.incrementUsageLimitProject()
         } else {
             projectStore.update(props.data?.id as string, response)
         }

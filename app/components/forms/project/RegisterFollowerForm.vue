@@ -27,13 +27,14 @@ const props = defineProps<{
 
 const followerApi = apiFollower()
 
+const { errors, hasError, getError, cleanErrors } = useValidationErrors()
+
 const state = reactive({
   isOpen: false,
   loading: false,
   needToken: false,
   email: '',
   token: '',
-  errors: {} as LaravelValidationErrors['errors'],
   following: false,
 })
 
@@ -44,7 +45,7 @@ function openDialog() {
 }
 
 async function handleSubmit() {
-  state.errors = {}
+  cleanErrors()
   try {
     state.loading = true
 
@@ -66,6 +67,10 @@ async function handleSubmit() {
       : "Ocorreu um erro ao tentar prosseguir com a solicitação, tente novamente mais tarde"
 
     toast.error(message)
+
+    if (error instanceof FetchError && error.status === 422) {
+      errors.value = { ...error.response?._data.errors }
+    }
   } finally {
     state.loading = false
   }
@@ -87,12 +92,12 @@ async function handleSubmit() {
           </AlertDialogDescription>
         </AlertDialogHeader>
         <div class="w-full flex flex-col gap-4">
-          <Field :data-invalid="!!state.errors.email">
+          <Field :data-invalid="hasError('email')">
             <FieldLabel>Seu e-mail</FieldLabel>
             <Input v-model="state.email" type="email" placeholder="example@domain.com" />
-            <FieldError>{{ state.errors.email }}</FieldError>
+            <FieldError>{{ getError('email') }}</FieldError>
           </Field>
-          <Field v-if="state.needToken" :data-invalid="!!state.errors.token">
+          <Field v-if="state.needToken" :data-invalid="hasError('token')">
             <FieldLabel>Token de verificação</FieldLabel>
             <InputOTP v-model="state.token" :maxlength="6" :pattern="REGEXP_ONLY_DIGITS_AND_CHARS">
               <InputOTPGroup>
@@ -104,7 +109,7 @@ async function handleSubmit() {
                 <InputOTPSlot :index="5" />
               </InputOTPGroup>
             </InputOTP>
-            <FieldError>{{ state.errors.token }}</FieldError>
+            <FieldError>{{ getError('token') }}</FieldError>
           </Field>
         </div>
         <AlertDialogFooter>

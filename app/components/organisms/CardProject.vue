@@ -85,7 +85,7 @@ function handleOpenProjectPublic() {
                     {{ data.followers?.length }} seguidores
                 </span>
             </div>
-            <MoveRight class="transition text-transparent group-hover:text-primary" />
+            <MoveRight class="transition text-slate-200 group-hover:text-primary" />
         </div>
     </div>
 </template>

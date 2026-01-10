@@ -34,6 +34,13 @@ export const useAuthStore = defineStore("auth", () => {
     );
   }
 
+  function updateUser(data: User) {
+    user.value = {
+      ...user.value,
+      ...data,
+    };
+  }
+
   function getUser(token: string = "") {
     return new Promise(
       (
@@ -94,6 +101,7 @@ export const useAuthStore = defineStore("auth", () => {
     isAuthenticated,
     canCreateProjects,
     canCreateChangelogs,
+    updateUser,
     getUser,
     getProvider,
     setAuthSession,

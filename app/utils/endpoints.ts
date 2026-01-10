@@ -10,6 +10,7 @@ const endpoints = {
   },
   user: {
     change_password: "/user/change-password",
+    update: "/user",
   },
   projects: {
     get: "/application",

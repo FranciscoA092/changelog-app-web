@@ -1,21 +1,9 @@
-const months = [
-  "Janeiro",
-  "Fevereiro",
-  "Março",
-  "Abril",
-  "Maio",
-  "Junho",
-  "Julho",
-  "Agosto",
-  "Setembro",
-  "Outubro",
-  "Novembro",
-  "Dezembro",
-];
+export function dateToExtensive(dateString: string) {
+  const date = new Date(dateString);
 
-export function dateToExtensive(date: string) {
-  const spl = date.split("-");
-  const month = months[parseInt(spl[1] as string) - 1];
-  const prevMonth = month?.substring(0, 3);
-  return `${spl[2]} ${prevMonth}, ${spl[0]}`;
+  return new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(date);
 }

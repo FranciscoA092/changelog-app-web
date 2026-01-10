@@ -52,6 +52,11 @@ export type ResponseGetRepositoriesProvider = {
   message: string;
 };
 
+export type ResponseUpdateUser = {
+  message: string;
+  data: User;
+};
+
 export type PayloadStoreChangelogEntrie = {
   title: string;
   description: string;
@@ -62,4 +67,9 @@ export type PayloadUserChangePassword = {
   current_password: string;
   password: string;
   password_confirmation: string;
+};
+
+export type PayloadUserUpdate = {
+  avatar?: string;
+  name: string;
 };

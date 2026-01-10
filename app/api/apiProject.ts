@@ -42,8 +42,6 @@ export default function apiProject() {
       data.append(key, String(value));
     });
 
-    console.log(endpoint(endpoints.projects.store));
-
     return api<Project>(endpoint(endpoints.projects.store), {
       method: "POST",
       body: data,

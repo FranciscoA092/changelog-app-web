@@ -129,7 +129,7 @@ async function handleSubmit() {
                 </div>
             </EmptyContent>
             <Button variant="link" class="text-muted-foreground" size="sm" @click="goToHome">
-                Ir para projetos
+                Ir para início
                 <ArrowUpRightIcon />
             </Button>
         </Empty>

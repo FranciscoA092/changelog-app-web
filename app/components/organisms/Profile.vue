@@ -59,8 +59,7 @@ function goTo(name: string) {
                 <div class="w-full flex flex-col gap-2">
                     <small class="text-slate-500">Minha conta</small>
                     <div class="w-full bg-slate-100 flex flex-col rounded-xl px-4">
-                        <div class="w-full flex items-center gap-4 text-sm py-4"
-                            @click="goTo('settings-password-change')">
+                        <div class="w-full flex items-center gap-4 text-sm py-4" @click="goTo('settings-MyAccount')">
                             <UserPen class="size-5" />
                             <span>Editar minhas informações</span>
                         </div>

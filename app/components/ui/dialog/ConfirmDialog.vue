@@ -12,9 +12,11 @@ import {
 
 import { Loader2 } from 'lucide-vue-next'
 import { useConfirmDialog } from '@/composables/useConfirmDialog'
-import Button from '../button/Button.vue';
+import Button from '../button/Button.vue'
+import Input from '../input/Input.vue'
+import Label from '../label/Label.vue'
 
-const { state, onConfirm, close } = useConfirmDialog()
+const { state, onConfirm, close, updateFieldValue } = useConfirmDialog()
 </script>
 
 <template>
@@ -26,6 +28,19 @@ const { state, onConfirm, close } = useConfirmDialog()
           {{ state.description }}
         </AlertDialogDescription>
       </AlertDialogHeader>
+
+      <!-- Render fields if they exist -->
+      <div v-if="state.fields.length > 0" class="space-y-4 py-4">
+        <div v-for="field in state.fields" :key="field.name" class="space-y-2">
+          <Label :for="field.name">{{ field.label }}</Label>
+          <Input :id="field.name" :type="field.type || 'text'" :placeholder="field.placeholder"
+            v-model="state.fieldValues[field.name]" @update:modelValue="updateFieldValue(field.name, $event)"
+            :class="{ 'border-red-500 focus:border-red-500': state.fieldErrors[field.name] }" />
+          <p v-if="state.fieldErrors[field.name]" class="text-sm text-red-600">
+            {{ state.fieldErrors[field.name] }}
+          </p>
+        </div>
+      </div>
 
       <AlertDialogFooter>
         <div class="w-full flex flex-col gap-2 pt-4">

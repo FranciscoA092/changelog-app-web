@@ -1,25 +1,62 @@
 <script setup lang="ts">
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { LockKeyhole, Trash2, UserPen, X } from 'lucide-vue-next';
-import Separator from '../ui/separator/Separator.vue';
-import Button from '../ui/button/Button.vue';
+import {
+    Sheet,
+    SheetContent,
+    SheetHeader,
+    SheetTitle,
+} from "@/components/ui/sheet";
+import { LockKeyhole, Trash2, UserPen, X } from "lucide-vue-next";
+import Separator from "../ui/separator/Separator.vue";
+import Button from "../ui/button/Button.vue";
 
-import ConnectProvider from './ConnectProvider.vue';
-import SubscriptionPlan from './SubscriptionPlan.vue';
+import ConnectProvider from "./ConnectProvider.vue";
+import SubscriptionPlan from "./SubscriptionPlan.vue";
+import type { ResponseDefault } from "~/types/api";
+import { FetchError } from "ofetch";
+import apiUser from "~/api/apiUser";
+import { toast } from "vue-sonner";
 
-const model = defineModel<boolean>({ required: true })
+const model = defineModel<boolean>({ required: true });
 
-const authStore = useAuthStore()
+const authStore = useAuthStore();
+
+const api = apiUser();
+
+const confirmDialog = useConfirmDialog();
 
 const userImageProfile = computed(
     () =>
         authStore.user?.avatar ??
-        'https://api.controlemensal.app.br/uploads/8245b65e-5dfa-4019-be86-c2617431e8f3.png',
-)
+        "https://api.controlemensal.app.br/uploads/8245b65e-5dfa-4019-be86-c2617431e8f3.png"
+);
 
 function goTo(name: string) {
-    model.value = false
-    navigateTo({ name })
+    model.value = false;
+    navigateTo({ name });
+}
+
+async function deleteAccount() {
+    try {
+        await confirmDialog.confirmDeleteAccount(async (password: string) => {
+            try {
+                const data = await api.deleteAccount(password);
+                toast.success(data.message);
+                navigateTo({ name: "auth-Login" }, { replace: true });
+            } catch (error: unknown | FetchError<ResponseDefault>) {
+                const message =
+                    error instanceof FetchError
+                        ? error.response?._data.message
+                        : "Ocorreu um erro na sua solicitação para excluir a conta, tente novamente mais tarde.";
+
+                toast.error(message);
+                // Relança o erro para que o dialog saiba que houve falha
+                throw error;
+            }
+        });
+    } catch (error) {
+        // Se chegou aqui, o usuário cancelou ou houve erro na exclusão
+        // Não precisa fazer nada, o dialog já tratou
+    }
 }
 </script>
 <template>
@@ -44,7 +81,7 @@ function goTo(name: string) {
                 </div>
 
                 <div class="w-full flex flex-col gap-2">
-                    <SubscriptionPlan @navigate="() => model = false" />
+                    <SubscriptionPlan @navigate="() => (model = false)" />
                 </div>
 
                 <div class="w-full flex flex-col gap-2">
@@ -70,13 +107,12 @@ function goTo(name: string) {
                             <span>Alterar senha</span>
                         </div>
                         <Separator class="w-10" />
-                        <div class="w-full flex items-center gap-4 text-sm py-4 text-red-500">
+                        <div class="w-full flex items-center gap-4 text-sm py-4 text-red-500" @click="deleteAccount">
                             <Trash2 class="size-5" />
                             <span>Excluir conta</span>
                         </div>
                     </div>
                 </div>
-
             </div>
         </SheetContent>
     </Sheet>

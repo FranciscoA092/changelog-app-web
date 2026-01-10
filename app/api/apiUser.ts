@@ -2,6 +2,7 @@ import type {
   LaravelValidationErrors,
   PayloadUserChangePassword,
   PayloadUserUpdate,
+  ResponseDefault,
   ResponseUpdateUser,
 } from "@/types/api";
 
@@ -37,5 +38,12 @@ export default function apiUser() {
     );
   }
 
-  return { update, changePassword };
+  function deleteAccount(password: string) {
+    return api<ResponseDefault>(endpoint(endpoints.user.delete_account), {
+      method: "POST",
+      body: { password },
+    });
+  }
+
+  return { update, changePassword, deleteAccount };
 }

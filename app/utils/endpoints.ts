@@ -15,6 +15,7 @@ const endpoints = {
   user: {
     change_password: "/user/change-password",
     update: "/user",
+    delete_account: "/user/delete-account",
   },
   projects: {
     get: "/application",

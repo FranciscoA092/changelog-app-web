@@ -6,7 +6,7 @@ import type {
 } from "@/types/api";
 
 export default function apiAuth() {
-  const api = useApi();
+  const api = useApi(true);
 
   function login(payload: AuthLogin) {
     return api<ResponseAuthLogin>(endpoint(endpoints.auth.login), {

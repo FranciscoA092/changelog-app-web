@@ -1,4 +1,4 @@
-export function useApi() {
+export function useApi(guest: boolean = false) {
   const config = useRuntimeConfig();
   const nuxtApp = useNuxtApp();
 
@@ -8,6 +8,11 @@ export function useApi() {
     headers: {
       Accept: "application/json",
       ...(import.meta.server ? nuxtApp.ssrContext?.event.node.req.headers : {}),
+    },
+    onResponseError({ response }) {
+      if (!guest && response.status === 401) {
+        navigateTo({ name: "auth-Login" });
+      }
     },
   });
 }

@@ -77,9 +77,10 @@ async function handleSubmit() {
             <Field :data-invalid="hasError('password')">
                 <div class="flex items-center">
                     <FieldLabel for="password"> Senha </FieldLabel>
-                    <a href="#" class="ml-auto text-sm underline-offset-4 hover:underline">
+                    <RouterLink class="ml-auto text-sm underline-offset-4 hover:underline"
+                        :to="{ name: 'auth-forgot-password' }">
                         Esqueceu sua senha?
-                    </a>
+                    </RouterLink>
                 </div>
                 <Input v-model="form.password" id="password" type="password" placeholder="digite sua senha" required />
                 <FieldError>{{ getError('password') }}</FieldError>

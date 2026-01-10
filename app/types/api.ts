@@ -73,3 +73,10 @@ export type PayloadUserUpdate = {
   avatar?: string;
   name: string;
 };
+
+export type PayloadResetPassword = {
+  token: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+};

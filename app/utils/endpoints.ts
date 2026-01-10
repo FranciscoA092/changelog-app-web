@@ -3,6 +3,10 @@ const endpoints = {
     login: "/auth/login",
     logout: "/auth/logout",
     signup: "/auth/signup",
+    forgot_password: {
+      request: "/auth/forgot-password",
+      reset: "/auth/reset-password",
+    },
     user: "/user",
     provider: {
       connect: "/provider/:provider/connect",

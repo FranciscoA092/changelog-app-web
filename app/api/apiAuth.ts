@@ -1,5 +1,9 @@
 import type { AuthLogin, AuthSignup } from "@/types/auth";
-import type { ResponseAuthLogin } from "@/types/api";
+import type {
+  PayloadResetPassword,
+  ResponseAuthLogin,
+  ResponseDefault,
+} from "@/types/api";
 
 export default function apiAuth() {
   const api = useApi();
@@ -24,5 +28,25 @@ export default function apiAuth() {
     });
   }
 
-  return { login, logout, signup };
+  function requestForgotPassword(email: string) {
+    return api<ResponseDefault>(
+      endpoint(endpoints.auth.forgot_password.request),
+      {
+        method: "POST",
+        body: { email },
+      }
+    );
+  }
+
+  function resetPassword(payload: PayloadResetPassword) {
+    return api<ResponseDefault>(
+      endpoint(endpoints.auth.forgot_password.reset),
+      {
+        method: "POST",
+        body: payload,
+      }
+    );
+  }
+
+  return { login, logout, signup, requestForgotPassword, resetPassword };
 }

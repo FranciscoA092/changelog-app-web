@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { ArrowUpRightIcon, FingerprintPattern } from 'lucide-vue-next';
+import { ArrowLeft, ArrowUpRightIcon, FingerprintPattern } from 'lucide-vue-next';
 import { toast } from 'vue-sonner';
 import apiUser from '~/api/apiUser';
 import type { LaravelValidationErrors, PayloadUserChangePassword } from '~/types/api';
 import { FetchError } from 'ofetch'
+import HeaderSection from '~/components/sections/HeaderSection.vue';
 
 definePageMeta({
-    layout: "user",
     middleware: "auth"
 })
 
@@ -84,54 +84,69 @@ async function handleSubmit() {
 }
 </script>
 <template>
-    <div class="w-full flex items-center">
-        <Empty>
-            <EmptyHeader>
-                <EmptyMedia variant="icon">
-                    <FingerprintPattern class="text-red-500" />
-                </EmptyMedia>
-                <EmptyTitle>Alterar senha de acesso</EmptyTitle>
-                <EmptyDescription>
-                    Defina uma nova senha e mantenha seu acesso seguro.
-                </EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-                <div class="space-y-2 w-64">
-                    <Field :data-invalid="hasError('current_password')">
-                        <FieldLabel>Sua senha atual</FieldLabel>
-                        <Input v-model="form.current_password" type="password" placeholder="senha" />
-                        <FieldError>{{ getError('current_password') }}</FieldError>
-                    </Field>
-                    <Field :data-invalid="hasError('password')">
-                        <FieldLabel>Nova senha</FieldLabel>
-                        <Input v-model="form.password" type="password" placeholder="* * * * *" />
-                        <div class="w-full grid grid-cols-3 gap-2">
-                            <div class="w-full h-1 rounded"
-                                :class="levelSecurityPassword >= 1 ? 'bg-red-500' : 'bg-slate-100'">
-                            </div>
-                            <div class="w-full h-1 rounded"
-                                :class="levelSecurityPassword >= 2 ? 'bg-yellow-500' : 'bg-slate-100'">
-                            </div>
-                            <div class="w-full h-1 rounded"
-                                :class="levelSecurityPassword >= 3 ? 'bg-emerald-500' : 'bg-slate-100'">
-                            </div>
-                        </div>
-                        <FieldError>{{ getError('password') }}</FieldError>
-                    </Field>
-                    <Field>
-                        <FieldLabel>Confirmar senha</FieldLabel>
-                        <Input v-model="form.password_confirmation" type="password" placeholder="confirmar senha" />
-
-                    </Field>
-                    <Button class="w-full mt-2" :disabled="disabledSubmit" @click="handleSubmit">
-                        <Spinner v-if="loading" /> Salvar
-                    </Button>
+    <NuxtLayout name="user">
+        <template #header>
+            <HeaderSection>
+                <div class="flex gap-8 items-center">
+                    <RouterLink :to="{ name: 'Home' }">
+                        <ArrowLeft />
+                    </RouterLink>
+                    <div class="flex flex-col">
+                        <span>Voltar</span>
+                    </div>
                 </div>
-            </EmptyContent>
-            <Button variant="link" class="text-muted-foreground" size="sm" @click="goToHome">
-                Ir para início
-                <ArrowUpRightIcon />
-            </Button>
-        </Empty>
-    </div>
+            </HeaderSection>
+        </template>
+
+        <div class="w-full flex items-center">
+            <Empty>
+                <EmptyHeader>
+                    <EmptyMedia variant="icon">
+                        <FingerprintPattern class="text-red-500" />
+                    </EmptyMedia>
+                    <EmptyTitle>Alterar senha de acesso</EmptyTitle>
+                    <EmptyDescription>
+                        Defina uma nova senha e mantenha seu acesso seguro.
+                    </EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                    <div class="space-y-2 w-64">
+                        <Field :data-invalid="hasError('current_password')">
+                            <FieldLabel>Sua senha atual</FieldLabel>
+                            <Input v-model="form.current_password" type="password" placeholder="senha" />
+                            <FieldError>{{ getError('current_password') }}</FieldError>
+                        </Field>
+                        <Field :data-invalid="hasError('password')">
+                            <FieldLabel>Nova senha</FieldLabel>
+                            <Input v-model="form.password" type="password" placeholder="* * * * *" />
+                            <div class="w-full grid grid-cols-3 gap-2">
+                                <div class="w-full h-1 rounded"
+                                    :class="levelSecurityPassword >= 1 ? 'bg-red-500' : 'bg-slate-100'">
+                                </div>
+                                <div class="w-full h-1 rounded"
+                                    :class="levelSecurityPassword >= 2 ? 'bg-yellow-500' : 'bg-slate-100'">
+                                </div>
+                                <div class="w-full h-1 rounded"
+                                    :class="levelSecurityPassword >= 3 ? 'bg-emerald-500' : 'bg-slate-100'">
+                                </div>
+                            </div>
+                            <FieldError>{{ getError('password') }}</FieldError>
+                        </Field>
+                        <Field>
+                            <FieldLabel>Confirmar senha</FieldLabel>
+                            <Input v-model="form.password_confirmation" type="password" placeholder="confirmar senha" />
+
+                        </Field>
+                        <Button class="w-full mt-2" :disabled="disabledSubmit" @click="handleSubmit">
+                            <Spinner v-if="loading" /> Salvar
+                        </Button>
+                    </div>
+                </EmptyContent>
+                <Button variant="link" class="text-muted-foreground" size="sm" @click="goToHome">
+                    Ir para início
+                    <ArrowUpRightIcon />
+                </Button>
+            </Empty>
+        </div>
+    </NuxtLayout>
 </template>

@@ -37,9 +37,12 @@ function goToPlans() {
 }
 </script>
 <template>
-    <div class="w-full flex flex-col rounded-xl px-4 bg-slate-100">
-        <div class="w-full flex items-center gap-4 text-sm py-4">
-            <component :is="iconPlan" class="size-5" />
+    <div class="w-full flex flex-col rounded-xl">
+        <div class="w-full flex items-center gap-4 text-sm py-4" v-if="authStore.user?.subscription.plan === 'free'">
+            <!-- <component :is="iconPlan" class="size-5" /> -->
+            <div class="size-6 rounded-md bg-linear-to-br from-rose-400 to-rose-500 flex items-center justify-center">
+                <component :is="iconPlan" class="size-3 text-white" />
+            </div>
             <span class="flex-1">Plano {{ authStore.user?.subscription.plan.toUpperCase() }}</span>
             <Button v-if="authStore.user?.subscription.plan === 'free'" size="sm" :disabled="state.loading"
                 @click="goToPlans">
@@ -49,17 +52,25 @@ function goToPlans() {
             </Button>
         </div>
         <template v-if="authStore.user?.subscription.plan !== 'free'">
-            <Separator class="w-10" />
             <div v-if="authStore.user?.subscription.plan === 'premium'"
                 class="w-full flex items-center gap-4 text-sm py-4 cursor-pointer group" @click="goToPlans">
-                <LayersPlus class="size-5 transition group-hover:scale-110" />
-                <span>Fazer upgrade de plano</span>
+                <div
+                    class="size-6 rounded-md bg-linear-to-br from-blue-400 to-blue-500 flex items-center justify-center">
+                    <LayersPlus class="size-3 text-white" />
+                </div>
+                <span class="text-slate-500 transition-all group-hover:text-black group-hover:font-semibold">Fazer
+                    upgrade de plano</span>
             </div>
-            <Separator class="w-10" />
-            <div class="w-full flex items-center gap-4 text-sm py-4 cursor-pointer group" @click="handleBillingPortal">
-                <Wallet v-if="!state.loading" class="size-5 transition group-hover:scale-110" />
+            <div class="w-full flex items-center gap-4 text-sm py-4 cursor-pointer transition group"
+                @click="handleBillingPortal">
+                <div v-if="!state.loading"
+                    class="size-6 rounded-md bg-linear-to-br from-purple-500 to-purple-800 flex items-center justify-center">
+                    <Wallet class="size-3 text-white" />
+                </div>
                 <Spinner v-else />
-                <span>Gerenciar minha assinatura</span>
+                <span class="text-slate-500 transition-all group-hover:text-black group-hover:font-semibold">Gerenciar
+                    minha
+                    assinatura</span>
             </div>
         </template>
     </div>

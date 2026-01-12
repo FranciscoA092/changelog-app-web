@@ -11,8 +11,11 @@ export function useGitProvider(provider: Exclude<Provider, "manual">) {
     authStore.getProvider(provider) !== null ? true : false
   );
 
+  const nickname = computed(() => authStore.getProvider(provider)?.nickname);
+
   return {
     urlToConnect,
     isConnected,
+    nickname,
   };
 }

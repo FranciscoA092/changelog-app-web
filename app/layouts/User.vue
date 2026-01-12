@@ -4,6 +4,7 @@ import Button from '@/components/ui/button/Button.vue'
 import { LogOut } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { toast } from 'vue-sonner'
+import AvatarUser from '~/components/organisms/AvatarUser.vue'
 import Profile from '~/components/organisms/Profile.vue'
 
 const authStore = useAuthStore()
@@ -35,6 +36,7 @@ async function handleLogout() {
         })
     } catch (error: any) {
         toast.error(error.response?.data.message || "Erro ao tentar sair de sua conta, tente novamente")
+        navigateTo({ name: "auth-Login" }, { replace: true })
     }
 }
 </script>
@@ -44,10 +46,11 @@ async function handleLogout() {
             <div class="w-full flex items-center gap-8 p-8">
 
                 <div class="flex-1 flex gap-8 items-center">
-                    <Avatar @click="openProfileSidebar">
+                    <!-- <Avatar @click="openProfileSidebar">
                         <AvatarImage :src="userImageProfile" />
                         <AvatarFallback>{{ authStore.user?.name }}</AvatarFallback>
-                    </Avatar>
+                    </Avatar> -->
+                    <AvatarUser />
 
                     <Profile v-model="openProfile" />
 

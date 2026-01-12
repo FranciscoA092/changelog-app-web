@@ -60,7 +60,8 @@ function handleOpenProjectPublic() {
                 <Gitlab class="text-slate-400 group-hover:text-white" v-else-if="data.provider === 'gitlab'" />
                 <FolderCode class="text-slate-400 group-hover:text-white" v-else />
             </div>
-            <img :src="data.logo" class="h-12" v-else />
+            <div v-else class="h-12 w-24 bg-contain bg-no-repeat bg-left"
+                :style="`background-image: url(${data.logo})`"></div>
             <DropdownMenu>
                 <DropdownMenuTrigger as-child>
                     <Button variant="ghost" size="icon-sm" :disabled="loading">

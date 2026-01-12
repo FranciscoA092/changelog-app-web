@@ -15,6 +15,7 @@ import type { ResponseDefault } from "~/types/api";
 import { FetchError } from "ofetch";
 import apiUser from "~/api/apiUser";
 import { toast } from "vue-sonner";
+import AvatarUser from "./AvatarUser.vue";
 
 const model = defineModel<boolean>({ required: true });
 
@@ -23,12 +24,6 @@ const authStore = useAuthStore();
 const api = apiUser();
 
 const confirmDialog = useConfirmDialog();
-
-const userImageProfile = computed(
-    () =>
-        authStore.user?.avatar ??
-        "https://api.controlemensal.app.br/uploads/8245b65e-5dfa-4019-be86-c2617431e8f3.png"
-);
 
 function goTo(name: string) {
     model.value = false;
@@ -72,10 +67,7 @@ async function deleteAccount() {
             </SheetHeader>
             <div class="w-full flex flex-col gap-8 px-8 overflow-auto">
                 <div class="flex flex-col items-center justify-center">
-                    <Avatar class="size-28">
-                        <AvatarImage :src="userImageProfile" />
-                        <AvatarFallback>{{ authStore.user?.name[0] }}</AvatarFallback>
-                    </Avatar>
+                    <AvatarUser size="lg" />
                     <span class="font-bold text-lg mt-4">{{ authStore.user?.name }}</span>
                     <small class="text-slate-500">{{ authStore.user?.email }}</small>
                 </div>
@@ -86,30 +78,45 @@ async function deleteAccount() {
 
                 <div class="w-full flex flex-col gap-2">
                     <small class="text-slate-500">Provedores</small>
-                    <div class="w-full bg-slate-100 flex flex-col rounded-xl px-4">
+                    <div class="w-full flex flex-col rounded-xl">
                         <ConnectProvider provider="github" />
-                        <Separator class="w-10" />
+                        <!-- <Separator class="w-10" /> -->
                         <ConnectProvider provider="gitlab" />
                     </div>
                 </div>
 
-                <div class="w-full flex flex-col gap-2">
+                <div class="w-full flex flex-col gap-2 mb-8">
                     <small class="text-slate-500">Minha conta</small>
-                    <div class="w-full bg-slate-100 flex flex-col rounded-xl px-4">
-                        <div class="w-full flex items-center gap-4 text-sm py-4" @click="goTo('settings-MyAccount')">
-                            <UserPen class="size-5" />
-                            <span>Editar minhas informações</span>
+                    <div class="w-full  flex flex-col rounded-xl">
+                        <div class="w-full flex items-center gap-4 text-sm py-4 transition group"
+                            @click="goTo('settings-MyAccount')">
+                            <div
+                                class="size-6 rounded-md bg-linear-to-br from-emerald-400 to-emerald-500 flex items-center justify-center">
+                                <UserPen class="size-3 text-white" />
+                            </div>
+                            <span
+                                class="text-slate-500 transition-all group-hover:text-black group-hover:font-semibold">Editar
+                                minhas informações</span>
                         </div>
-                        <Separator class="w-10" />
-                        <div class="w-full flex items-center gap-4 text-sm py-4"
+                        <div class="w-full flex items-center gap-4 text-sm py-4 transition group"
                             @click="goTo('settings-PasswordChange')">
-                            <LockKeyhole class="size-5" />
-                            <span>Alterar senha</span>
+                            <div
+                                class="size-6 rounded-md bg-linear-to-br from-violet-400 to-violet-500 flex items-center justify-center">
+                                <LockKeyhole class="size-3 text-white" />
+                            </div>
+                            <span
+                                class="text-slate-500 transition-all group-hover:text-black group-hover:font-semibold">Alterar
+                                senha</span>
                         </div>
-                        <Separator class="w-10" />
-                        <div class="w-full flex items-center gap-4 text-sm py-4 text-red-500" @click="deleteAccount">
-                            <Trash2 class="size-5" />
-                            <span>Excluir conta</span>
+                        <div class="w-full flex items-center gap-4 text-sm py-4 text-red-500 transition group"
+                            @click="deleteAccount">
+                            <div
+                                class="size-6 rounded-md bg-linear-to-br from-red-400 to-red-500 flex items-center justify-center">
+                                <Trash2 class="size-3 text-white" />
+                            </div>
+                            <span
+                                class="text-red-400 transition-all group-hover:text-red-600 group-hover:font-semibold">Excluir
+                                conta</span>
                         </div>
                     </div>
                 </div>

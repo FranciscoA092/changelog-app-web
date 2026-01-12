@@ -6,6 +6,10 @@ import GithubImage from '@/assets/images/github.svg'
 import GitlabImage from '@/assets/images/gitlab.svg'
 import Badge from '~/components/ui/badge/Badge.vue';
 import Separator from '~/components/ui/separator/Separator.vue';
+
+function goTo(name: string) {
+    return navigateTo({ name })
+}
 </script>
 <template>
     <div class="w-full min-h-screen flex flex-col items-center md:justify-center gap-12">
@@ -129,10 +133,10 @@ import Separator from '~/components/ui/separator/Separator.vue';
 
         <footer class="w-full flex flex-col justify-center items-center gap-4">
             <div class="flex items-center justify-center gap-4">
-                <Button>
+                <Button @click="goTo('auth-Signup')">
                     Começar gratuitamente
                 </Button>
-                <Button variant="outline">
+                <Button variant="outline" @click="goTo('auth-Login')">
                     Fazer Login
                     <ArrowRight />
                 </Button>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-//import RegisterFollowerForm from '@/components/forms/project/RegisterFollowerForm.vue'
 import { MarkdownViewer } from '@/components/ui/markedown'
 import Separator from '@/components/ui/separator/Separator.vue'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -9,18 +8,37 @@ import { GalleryVerticalEnd } from 'lucide-vue-next'
 import { computed, onMounted, reactive } from 'vue'
 
 import GithubImage from '@/assets/images/github.svg'
-import apiProject from '~/api/apiProject'
+// import apiProject from '~/api/apiProject'
 import apiChangelog from '~/api/apiChangelog'
 import RegisterFollowerForm from '~/components/forms/project/RegisterFollowerForm.vue'
+import type { Project } from '~/types/project'
 
 const route = useRoute()
 
-const slug = route.params.projectSlug as string
+const slug = computed(() => route.params.projectSlug as string)
 
-const projectApi = apiProject()
+// const projectApi = apiProject()
 const changelogApi = apiChangelog()
 
-const { data: project, pending: loading } = await useAsyncData("project", () => projectApi.getPublicProjectBySlug(slug))
+// const { data: project, pending: loading } = await useAsyncData(
+//     "project",
+//     () => projectApi.getPublicProjectBySlug(slug.value),
+//     {
+//         watch: [slug],
+//         immediate: true
+//     }
+// )
+const { data: project, pending: loading, error } = await useAsyncData<Project>(
+    "project",
+    () => $fetch(`/api/public-project/${slug.value}`)
+)
+
+if (error.value) {
+    throw createError({
+        statusCode: 404,
+        statusMessage: 'Projeto não encontrado',
+    })
+}
 
 useHead({
     title: project.value?.name,

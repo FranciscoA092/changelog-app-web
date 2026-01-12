@@ -34,7 +34,7 @@ async function handleCheckout(plan: Exclude<UserPlan, "free">) {
         <ArrowLeft />
         <span class="w-full text-wrap">Voltar para seus projetos</span>
     </Button>
-    <div class="w-full p-8 flex items-center justify-center">
+    <div class="w-full p-8 flex flex-col sm:flex-row items-center justify-center">
         <div class="w-[320px] flex flex-col items-center rounded-xl border p-8">
             <div class="w-full flex flex-col gap-1 border-b text-center pb-8">
                 <span class="text-2xl font-bold">Premium</span>

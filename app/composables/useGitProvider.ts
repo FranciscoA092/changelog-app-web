@@ -3,8 +3,10 @@ import type { Provider } from "~/types/provider";
 export function useGitProvider(provider: Exclude<Provider, "manual">) {
   const authStore = useAuthStore();
 
-  const urlToConnect = computed(
-    () => `http://localhost/api/provider/${provider}/connect`
+  const urlToConnect = computed(() =>
+    process.env.NODE_ENV === "production"
+      ? `https://api.changelog.app.br/api/provider/${provider}/connect`
+      : `http://localhost/api/provider/${provider}/connect`
   );
 
   const isConnected = computed(() =>

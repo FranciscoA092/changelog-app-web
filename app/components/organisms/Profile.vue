@@ -56,7 +56,7 @@ async function deleteAccount() {
 </script>
 <template>
     <Sheet v-model:open="model">
-        <SheetContent hidden-close>
+        <SheetContent class="w-full" hidden-close>
             <SheetHeader class="h-20 px-8 flex-row items-center">
                 <SheetTitle class="flex-1">Perfil</SheetTitle>
                 <SheetClose>

@@ -5,7 +5,9 @@ import GithubImage from '@/assets/images/github.svg'
 import type { Provider } from '~/types/provider'
 
 function loginWithProvider(provider: Provider) {
-    window.location.href = `http://localhost/auth/${provider}/redirect`
+    window.location.href = process.env.NODE_ENV === "production"
+        ? `https://api.changelog.app.br/auth/${provider}/redirect`
+        : `http://localhost/auth/${provider}/redirect`
 }
 </script>
 <template>

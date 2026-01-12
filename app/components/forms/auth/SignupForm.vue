@@ -27,6 +27,8 @@ const props = defineProps<{
 const authApi = apiAuth()
 const authStore = useAuthStore()
 
+const { errors, hasError, getError, cleanErrors } = useValidationErrors()
+
 const state = reactive({
     loading: false as boolean,
     errors: {} as LaravelValidationErrors['errors'],
@@ -41,10 +43,10 @@ const form = ref<AuthSignup>({
 
 async function handleSubmit() {
     state.loading = true
+    cleanErrors()
     await authApi.signup({ ...form.value })
         .then(({ data }) => {
             authStore.setAuthSession({
-                token: data.access_token,
                 user: data.user
             })
 
@@ -52,7 +54,7 @@ async function handleSubmit() {
         })
         .catch((error: FetchError<LaravelValidationErrors>) => {
             if (error.status === 422) {
-                state.errors = { ...error.response?._data?.errors }
+                errors.value = { ...error.response?._data?.errors }
                 return
             }
             toast.info(error.response?._data?.message || 'E-mail ou Senha inválido(s)')
@@ -70,25 +72,25 @@ async function handleSubmit() {
                     Preencha o formulário abaixo para criar sua conta
                 </p>
             </div>
-            <Field :data-invalid="!!state.errors.name">
+            <Field :data-invalid="hasError('name')">
                 <FieldLabel for="name"> Nome completo </FieldLabel>
                 <Input v-model="form.name" id="name" type="text" placeholder="John Doe" required />
-                <FieldError>{{ state.errors.name }}</FieldError>
+                <FieldError>{{ getError('name') }}</FieldError>
             </Field>
-            <Field :data-invalid="!!state.errors.email">
+            <Field :data-invalid="hasError('email')">
                 <FieldLabel for="email"> E-mail </FieldLabel>
                 <Input v-model="form.email" id="email" type="email" placeholder="m@example.com" required />
                 <FieldDescription>
                     Usaremos este endereço de e-mail para entrar em contato com você. Não compartilharemos seu e-mail
                     com mais ninguém.
                 </FieldDescription>
-                <FieldError>{{ state.errors.email }}</FieldError>
+                <FieldError>{{ getError('email') }}</FieldError>
             </Field>
-            <Field :data-invalid="!!state.errors.password">
+            <Field :data-invalid="hasError('password')">
                 <FieldLabel for="password"> Senha </FieldLabel>
                 <Input v-model="form.password" id="password" type="password" required />
                 <FieldDescription> Deve ter no mínimo 8 caracteres. </FieldDescription>
-                <FieldError>{{ state.errors.password }}</FieldError>
+                <FieldError>{{ getError('password') }}</FieldError>
             </Field>
             <Field>
                 <FieldLabel for="confirm-password"> Confirme sua senha </FieldLabel>

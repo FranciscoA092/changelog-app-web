@@ -10,6 +10,59 @@ import Separator from '~/components/ui/separator/Separator.vue';
 function goTo(name: string) {
     return navigateTo({ name })
 }
+
+// SEO Meta tags
+useHead({
+    title: 'Changelog.app.br - Gerencie changelogs profissionais para seus projetos',
+    meta: [
+        {
+            name: 'description',
+            content: 'Mantenha seus usuários informados com changelogs automáticos e elegantes. Integração com GitHub e GitLab, sistema de seguidores e páginas públicas personalizadas.'
+        },
+        {
+            name: 'keywords',
+            content: 'changelog, release notes, github, gitlab, notificações, projetos, desenvolvimento'
+        },
+        { property: 'og:title', content: 'Changelog.app.br - Changelogs Profissionais' },
+        { property: 'og:description', content: 'Gerencie changelogs automáticos para seus projetos com integração Git e sistema de seguidores.' },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:url', content: 'https://changelog.app.br' }
+    ],
+    script: [
+        {
+            type: 'application/ld+json',
+            innerHTML: JSON.stringify({
+                '@context': 'https://schema.org',
+                '@type': 'SoftwareApplication',
+                name: 'Changelog.app.br',
+                description: 'Plataforma para gerenciamento profissional de changelogs com integração Git',
+                url: 'https://changelog.app.br',
+                applicationCategory: 'BusinessApplication',
+                operatingSystem: 'Web',
+                offers: [
+                    {
+                        '@type': 'Offer',
+                        name: 'Plano FREE',
+                        price: '0',
+                        priceCurrency: 'BRL'
+                    },
+                    {
+                        '@type': 'Offer',
+                        name: 'Plano PREMIUM',
+                        price: '20',
+                        priceCurrency: 'BRL'
+                    },
+                    {
+                        '@type': 'Offer',
+                        name: 'Plano VIP',
+                        price: '50',
+                        priceCurrency: 'BRL'
+                    }
+                ]
+            })
+        }
+    ]
+})
 </script>
 <template>
     <div class="w-full min-h-screen flex flex-col items-center md:justify-center gap-12">

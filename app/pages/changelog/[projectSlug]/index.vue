@@ -8,7 +8,6 @@ import { GalleryVerticalEnd } from 'lucide-vue-next'
 import { computed, onMounted, reactive } from 'vue'
 
 import GithubImage from '@/assets/images/github.svg'
-// import apiProject from '~/api/apiProject'
 import apiChangelog from '~/api/apiChangelog'
 import RegisterFollowerForm from '~/components/forms/project/RegisterFollowerForm.vue'
 import type { Project } from '~/types/project'
@@ -17,17 +16,8 @@ const route = useRoute()
 
 const slug = computed(() => route.params.projectSlug as string)
 
-// const projectApi = apiProject()
 const changelogApi = apiChangelog()
 
-// const { data: project, pending: loading } = await useAsyncData(
-//     "project",
-//     () => projectApi.getPublicProjectBySlug(slug.value),
-//     {
-//         watch: [slug],
-//         immediate: true
-//     }
-// )
 const { data: project, pending: loading, error } = await useAsyncData<Project>(
     "project",
     () => $fetch(`/api/public-project/${slug.value}`)
